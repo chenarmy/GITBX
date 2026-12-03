@@ -8,11 +8,33 @@ import { useDiffStore } from '@/stores/diff';
 import { useUiStore } from '@/stores/ui';
 import { CONFIG_KEYS, persistAppConfig } from '@/services/appConfig';
 
+export const BULK_REPO_CONCURRENCY = 4;
+
 export interface ManagedRepo {
   path: string;
   name: string;
   lastOpened: number;
   group?: string;
+}
+
+async function runWithConcurrency<T>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T, index: number) => Promise<void>,
+): Promise<void> {
+  if (items.length === 0) return;
+  const concurrency = Math.max(1, Math.min(Math.floor(limit) || 1, items.length));
+  let nextIndex = 0;
+
+  await Promise.all(
+    Array.from({ length: concurrency }, async () => {
+      while (true) {
+        const currentIndex = nextIndex++;
+        if (currentIndex >= items.length) return;
+        await worker(items[currentIndex]!, currentIndex);
+      }
+    }),
+  );
 }
 
 function normalizeStoredRepoPath(path: string): string {
@@ -913,7 +935,9 @@ export const useRepoStore = defineStore('repo', () => {
   const refreshBulkTargetsAfterOperation = async (targetPaths: string[], scoped: boolean) => {
     if (targetPaths.length === 0) return;
     if (scoped) {
-      await Promise.allSettled(targetPaths.map((path) => refreshSyncStatus(path)));
+      await runWithConcurrency(targetPaths, BULK_REPO_CONCURRENCY, async (path) => {
+        await refreshSyncStatus(path).catch(() => undefined);
+      });
     } else {
       await refreshAllRepoSyncStatuses(false);
     }
@@ -923,70 +947,84 @@ export const useRepoStore = defineStore('repo', () => {
     }
   };
 
-  const fetchAllRepos = async (repoPaths?: string[]): Promise<BulkOperationResult> => {
+  const runBulkRepoOperation = async (
+    targetPaths: string[],
+    operation: (repoPath: string) => Promise<void>,
+    concurrency = BULK_REPO_CONCURRENCY,
+  ): Promise<BulkOperationResult> => {
+    const outcomes = new Array<{ ok: true } | { ok: false; error: string }>(targetPaths.length);
+    await runWithConcurrency(targetPaths, concurrency, async (repoPath, index) => {
+      try {
+        await operation(repoPath);
+        outcomes[index] = { ok: true };
+      } catch (error) {
+        outcomes[index] = { ok: false, error: formatGitError(error) };
+      }
+    });
+    const succeeded: string[] = [];
+    const failed: Array<{ path: string; error: string }> = [];
+    targetPaths.forEach((repoPath, index) => {
+      const outcome = outcomes[index];
+      if (outcome?.ok) {
+        succeeded.push(repoPath);
+      } else {
+        failed.push({ path: repoPath, error: outcome?.error ?? 'Unknown error' });
+      }
+    });
+    return { succeeded, failed };
+  };
+
+  const fetchAllRepos = async (
+    repoPaths?: string[],
+    concurrency = BULK_REPO_CONCURRENCY,
+  ): Promise<BulkOperationResult> => {
     const targetPaths = resolveBulkTargetPaths(repoPaths);
     if (targetPaths.length === 0) {
       return { succeeded: [], failed: [] };
     }
-    const succeeded: string[] = [];
-    const failed: Array<{ path: string; error: string }> = [];
-    const results = await Promise.allSettled(
-      targetPaths.map(async (repoPath) => {
-        await gitApi.fetchRemote(repoPath);
-        return repoPath;
-      })
+    const result = await runBulkRepoOperation(
+      targetPaths,
+      (repoPath) => gitApi.fetchRemote(repoPath),
+      concurrency,
     );
-    results.forEach((result, index) => {
-      const repoPath = targetPaths[index] || '';
-      if (result.status === 'fulfilled') succeeded.push(repoPath);
-      else failed.push({ path: repoPath, error: formatGitError(result.reason) });
-    });
     await refreshBulkTargetsAfterOperation(targetPaths, repoPaths !== undefined);
-    return { succeeded, failed };
+    return result;
   };
 
   const pullAllRepos = async (
     strategy: 'merge' | 'rebase' | 'ff-only' = 'merge',
-    repoPaths?: string[]
+    repoPaths?: string[],
+    concurrency = BULK_REPO_CONCURRENCY,
   ): Promise<BulkOperationResult> => {
     const targetPaths = resolveBulkTargetPaths(repoPaths);
     if (targetPaths.length === 0) {
       return { succeeded: [], failed: [] };
     }
-    const succeeded: string[] = [];
-    const failed: Array<{ path: string; error: string }> = [];
-    for (const repoPath of targetPaths) {
-      try {
-        await gitApi.pullRemote(repoPath, strategy);
-        succeeded.push(repoPath);
-      } catch (error) {
-        failed.push({ path: repoPath, error: formatGitError(error) });
-      }
-    }
+    const result = await runBulkRepoOperation(
+      targetPaths,
+      (repoPath) => gitApi.pullRemote(repoPath, strategy),
+      concurrency,
+    );
     await refreshBulkTargetsAfterOperation(targetPaths, repoPaths !== undefined);
-    return { succeeded, failed };
+    return result;
   };
 
   const pushAllRepos = async (
     forceWithLease = false,
-    repoPaths?: string[]
+    repoPaths?: string[],
+    concurrency = BULK_REPO_CONCURRENCY,
   ): Promise<BulkOperationResult> => {
     const targetPaths = resolveBulkTargetPaths(repoPaths);
     if (targetPaths.length === 0) {
       return { succeeded: [], failed: [] };
     }
-    const succeeded: string[] = [];
-    const failed: Array<{ path: string; error: string }> = [];
-    for (const repoPath of targetPaths) {
-      try {
-        await gitApi.pushRemote(repoPath, forceWithLease);
-        succeeded.push(repoPath);
-      } catch (error) {
-        failed.push({ path: repoPath, error: formatGitError(error) });
-      }
-    }
+    const result = await runBulkRepoOperation(
+      targetPaths,
+      (repoPath) => gitApi.pushRemote(repoPath, forceWithLease),
+      concurrency,
+    );
     await refreshBulkTargetsAfterOperation(targetPaths, repoPaths !== undefined);
-    return { succeeded, failed };
+    return result;
   };
 
   const refreshSyncStatus = async (repoPath = activeRepoPath.value) => {
@@ -1000,11 +1038,12 @@ export const useRepoStore = defineStore('repo', () => {
     if (isRefreshingRepoSyncStatuses.value) return;
     isRefreshingRepoSyncStatuses.value = true;
     const activePath = activeRepoPath.value;
+    const repos = [...repoList.value];
     try {
-      await Promise.allSettled(repoList.value.map(async (repo) => {
+      await runWithConcurrency(repos, BULK_REPO_CONCURRENCY, async (repo) => {
         if (fetchFirst) await gitApi.fetchRemote(repo.path).catch(() => undefined);
-        await refreshSyncStatus(repo.path);
-      }));
+        await refreshSyncStatus(repo.path).catch(() => undefined);
+      });
 
       // A fetch changes remote-tracking branches and the commit graph, not just
       // the incoming/outgoing counters. Refresh those visible data sets for the

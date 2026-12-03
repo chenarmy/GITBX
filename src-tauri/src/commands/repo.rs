@@ -13,6 +13,21 @@ fn format_gitbx_err(err: impl Into<gitbx_core::GitbxError>) -> String {
     serde_json::to_string(&response).unwrap_or(response.message)
 }
 
+async fn run_blocking<T, F>(task: F) -> CommandResult<T>
+where
+    T: Send + 'static,
+    F: FnOnce() -> gitbx_core::Result<T> + Send + 'static,
+{
+    tokio::task::spawn_blocking(task)
+        .await
+        .map_err(|err| {
+            format_gitbx_err(gitbx_core::GitbxError::General(format!(
+                "Background Git task failed: {err}"
+            )))
+        })?
+        .map_err(format_gitbx_err)
+}
+
 #[tauri::command]
 pub async fn init_repo(repo_path: String) -> CommandResult<RepositoryInfo> {
     let repo = git2::Repository::init(&repo_path).map_err(format_gitbx_err)?;
@@ -32,8 +47,15 @@ pub async fn clone_repo(
     username: Option<String>,
     password: Option<String>,
 ) -> CommandResult<RepositoryInfo> {
-    GitService::clone_repo_with_auth(&url, &destination, username.as_deref(), password.as_deref())
-        .map_err(format_gitbx_err)
+    run_blocking(move || {
+        GitService::clone_repo_with_auth(
+            &url,
+            &destination,
+            username.as_deref(),
+            password.as_deref(),
+        )
+    })
+    .await
 }
 
 #[tauri::command]
@@ -383,25 +405,27 @@ pub async fn get_branch_changes(
 
 #[tauri::command]
 pub async fn fetch_remote(repo_path: String, remote_name: Option<String>) -> CommandResult<()> {
-    if remote_name.is_some() {
-        GitService::with_write_lock(&repo_path, |repo| {
-            repo.fetch_remote(remote_name.as_deref().unwrap_or("origin"))
-        })
-        .map_err(format_gitbx_err)
-    } else {
-        GitService::fetch_all(&repo_path).map_err(format_gitbx_err)
-    }
+    run_blocking(move || {
+        if let Some(remote) = remote_name {
+            GitService::with_write_lock(&repo_path, |repo| repo.fetch_remote(&remote))
+        } else {
+            GitService::fetch_all(&repo_path)
+        }
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn pull(repo_path: String, strategy: Option<String>) -> CommandResult<()> {
-    GitService::pull_with_strategy(&repo_path, "origin", strategy.as_deref().unwrap_or("merge"))
-        .map_err(format_gitbx_err)
+    run_blocking(move || {
+        GitService::pull_with_strategy(&repo_path, "origin", strategy.as_deref().unwrap_or("merge"))
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn update_branch(repo_path: String, branch_name: String) -> CommandResult<()> {
-    GitService::update_branch_fast_forward(&repo_path, &branch_name).map_err(format_gitbx_err)
+    run_blocking(move || GitService::update_branch_fast_forward(&repo_path, &branch_name)).await
 }
 
 #[tauri::command]
@@ -410,19 +434,21 @@ pub async fn push(
     force_with_lease: Option<bool>,
     branch_name: Option<String>,
 ) -> CommandResult<()> {
-    if force_with_lease.unwrap_or(false) {
-        GitService::push_force_with_lease(&repo_path, "origin", branch_name.as_deref())
-    } else if let Some(branch_name) = branch_name.as_deref() {
-        GitService::push_branch(&repo_path, "origin", branch_name)
-    } else {
-        GitService::push(&repo_path, "origin")
-    }
-    .map_err(format_gitbx_err)
+    run_blocking(move || {
+        if force_with_lease.unwrap_or(false) {
+            GitService::push_force_with_lease(&repo_path, "origin", branch_name.as_deref())
+        } else if let Some(branch_name) = branch_name.as_deref() {
+            GitService::push_branch(&repo_path, "origin", branch_name)
+        } else {
+            GitService::push(&repo_path, "origin")
+        }
+    })
+    .await
 }
 
 #[tauri::command]
 pub async fn get_sync_status(repo_path: String) -> CommandResult<gitbx_core::SyncStatus> {
-    GitService::get_sync_status(&repo_path).map_err(format_gitbx_err)
+    run_blocking(move || GitService::get_sync_status(&repo_path)).await
 }
 
 #[tauri::command]

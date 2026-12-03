@@ -30,7 +30,7 @@ vi.mock('@/services/appConfig', () => ({
   persistAppConfig: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { useRepoStore } from '@/stores/repo';
+import { BULK_REPO_CONCURRENCY, useRepoStore } from '@/stores/repo';
 
 function makeRepoInfo(path: string, head = 'main'): RepositoryInfo {
   return {
@@ -253,5 +253,109 @@ describe('repo store scoped bulk operations', () => {
       ['/repos/g2-a', false],
       ['/repos/ungrouped', false],
     ]);
+  });
+
+  it('runs pullAllRepos in parallel up to BULK_REPO_CONCURRENCY and preserves result order', async () => {
+    const store = useRepoStore();
+    const paths = Array.from({ length: 6 }, (_, i) => `/repos/r-${i + 1}`);
+    store.repoList = paths.map((path, i) => ({
+      path,
+      name: `r-${i + 1}`,
+      lastOpened: i + 1,
+      group: 'Group1',
+    }));
+
+    let inFlight = 0;
+    let maxInFlight = 0;
+    const resolvers = new Map<string, { resolve: () => void; reject: (err: Error) => void }>();
+
+    mockGitApi.pullRemote.mockImplementation((path: string) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      return new Promise<void>((resolve, reject) => {
+        resolvers.set(path, {
+          resolve: () => {
+            inFlight -= 1;
+            resolve();
+          },
+          reject: (err: Error) => {
+            inFlight -= 1;
+            reject(err);
+          },
+        });
+      });
+    });
+
+    const flushMicrotasks = async () => {
+      for (let i = 0; i < 6; i += 1) {
+        await Promise.resolve();
+      }
+    };
+
+    const pullPromise = store.pullAllRepos('merge', paths);
+
+    // Wait for initial batch of workers to kick off.
+    await flushMicrotasks();
+    expect(inFlight).toBe(BULK_REPO_CONCURRENCY);
+    expect(maxInFlight).toBe(BULK_REPO_CONCURRENCY);
+    expect(Array.from(resolvers.keys())).toEqual(paths.slice(0, BULK_REPO_CONCURRENCY));
+
+    // Resolve out-of-order and inject failures to verify deterministic result ordering.
+    resolvers.get('/repos/r-4')!.resolve();
+    await flushMicrotasks();
+    expect(maxInFlight).toBe(BULK_REPO_CONCURRENCY);
+    expect(resolvers.has('/repos/r-5')).toBe(true);
+
+    resolvers.get('/repos/r-2')!.reject(new Error('conflict on r-2'));
+    await flushMicrotasks();
+    expect(maxInFlight).toBe(BULK_REPO_CONCURRENCY);
+    expect(resolvers.has('/repos/r-6')).toBe(true);
+
+    resolvers.get('/repos/r-6')!.resolve();
+    resolvers.get('/repos/r-5')!.reject(new Error('network error'));
+    resolvers.get('/repos/r-3')!.resolve();
+    resolvers.get('/repos/r-1')!.resolve();
+
+    const result = await pullPromise;
+    expect(maxInFlight).toBe(BULK_REPO_CONCURRENCY);
+    expect(result).toEqual({
+      succeeded: ['/repos/r-1', '/repos/r-3', '/repos/r-4', '/repos/r-6'],
+      failed: [
+        { path: '/repos/r-2', error: 'conflict on r-2' },
+        { path: '/repos/r-5', error: 'network error' },
+      ],
+    });
+  });
+
+  it('bounds concurrency for fetchAllRepos and pushAllRepos as well', async () => {
+    const store = useRepoStore();
+    const paths = Array.from({ length: 7 }, (_, i) => `/repos/p-${i + 1}`);
+    store.repoList = paths.map((path, i) => ({
+      path,
+      name: `p-${i + 1}`,
+      lastOpened: i + 1,
+    }));
+
+    const measureConcurrency = (mockFn: ReturnType<typeof vi.fn>) => {
+      let active = 0;
+      let peak = 0;
+      mockFn.mockImplementation(async () => {
+        active += 1;
+        peak = Math.max(peak, active);
+        await new Promise((resolve) => setTimeout(resolve, 10));
+        active -= 1;
+      });
+      return () => peak;
+    };
+
+    const getFetchPeak = measureConcurrency(mockGitApi.fetchRemote);
+    const fetchRes = await store.fetchAllRepos();
+    expect(fetchRes.succeeded).toEqual(paths);
+    expect(getFetchPeak()).toBe(BULK_REPO_CONCURRENCY);
+
+    const getPushPeak = measureConcurrency(mockGitApi.pushRemote);
+    const pushRes = await store.pushAllRepos(false);
+    expect(pushRes.succeeded).toEqual(paths);
+    expect(getPushPeak()).toBe(BULK_REPO_CONCURRENCY);
   });
 });
