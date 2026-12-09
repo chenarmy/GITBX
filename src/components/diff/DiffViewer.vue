@@ -139,19 +139,19 @@ function getSplitRows(hunk: DiffHunk) {
 <template>
   <div class="dbx-diff h-full flex flex-col bg-card overflow-hidden text-xs">
     <!-- Diff Header -->
-    <div class="dbx-pane-header h-9 border-b border-border flex items-center justify-between px-3.5 select-none gap-2">
+    <div class="dbx-pane-header h-[34px] border-b border-[var(--hig-hairline)] flex items-center justify-between px-3 select-none gap-2">
       <div class="flex items-center gap-2 truncate min-w-0">
-        <FileCode class="w-4 h-4 text-primary shrink-0" />
+        <FileCode class="w-3.5 h-3.5 text-primary shrink-0" />
         <span class="font-semibold text-foreground truncate">{{ diffStore.selectedFile || t('No file selected') }}</span>
 
         <span v-if="diffStore.selectedFile" class="inline-flex items-center gap-1 text-[10px] font-mono font-semibold shrink-0 tabular-nums">
-          <span class="arco-tag bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/25">+{{ diffStore.activeDiff.additions }}</span>
-          <span class="arco-tag bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25">-{{ diffStore.activeDiff.deletions }}</span>
+          <span class="arco-tag bg-[hsl(var(--success)/0.12)] text-emerald-600 dark:text-emerald-400 border-[hsl(var(--success)/0.25)]">+{{ diffStore.activeDiff.additions }}</span>
+          <span class="arco-tag bg-[hsl(var(--destructive)/0.12)] text-rose-600 dark:text-rose-400 border-[hsl(var(--destructive)/0.25)]">-{{ diffStore.activeDiff.deletions }}</span>
         </span>
       </div>
 
       <!-- Action Buttons & Mode Switcher -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
         <button v-if="diffStore.selectedFile" class="arco-icon-btn arco-icon-btn-sm" :title="t('File History')" @click="diffStore.openFileInvestigation('history')"><History class="w-3.5 h-3.5" /></button>
         <button v-if="diffStore.selectedFile" class="arco-icon-btn arco-icon-btn-sm" :title="t('Blame')" @click="diffStore.openFileInvestigation('blame')"><ListTree class="w-3.5 h-3.5" /></button>
         <button v-if="diffStore.selectedFile" class="arco-icon-btn arco-icon-btn-sm" :title="t('Local History')" @click="diffStore.isLocalHistoryOpen = true"><Clock3 class="w-3.5 h-3.5" /></button>
@@ -159,25 +159,25 @@ function getSplitRows(hunk: DiffHunk) {
           v-if="diffStore.selectedFile && !diffStore.commitId && !diffStore.branchComparison"
           @click="handleStageToggle"
           class="arco-btn arco-btn-sm cursor-pointer"
-          :class="diffStore.isStaged ? 'bg-amber-500/15 text-amber-600 dark:text-amber-300 border border-amber-500/30 hover:bg-amber-500/25' : 'bg-primary/10 text-primary border border-primary/25 hover:bg-primary/20'"
+          :class="diffStore.isStaged ? 'bg-[hsl(var(--warning)/0.14)] text-amber-600 dark:text-amber-300 border border-transparent hover:bg-[hsl(var(--warning)/0.22)]' : 'bg-primary/12 text-primary border border-transparent hover:bg-primary/18'"
         >
           <Minus v-if="diffStore.isStaged" class="w-3 h-3" />
           <Plus v-else class="w-3 h-3" />
           <span>{{ diffStore.isStaged ? t('Unstage File') : t('Stage File') }}</span>
         </button>
 
-        <div class="arco-segmented">
+        <div class="arco-segmented ml-0.5">
           <button
             @click="viewMode = 'unified'"
-            class="arco-segmented-item py-0.5 px-2 cursor-pointer"
-            :class="{ 'arco-segmented-item-active text-primary': viewMode === 'unified' }"
+            class="arco-segmented-item cursor-pointer"
+            :class="{ 'arco-segmented-item-active': viewMode === 'unified' }"
           >
             {{ t('Unified') }}
           </button>
           <button
             @click="viewMode = 'split'"
-            class="arco-segmented-item py-0.5 px-2 cursor-pointer"
-            :class="{ 'arco-segmented-item-active text-primary': viewMode === 'split' }"
+            class="arco-segmented-item cursor-pointer"
+            :class="{ 'arco-segmented-item-active': viewMode === 'split' }"
           >
             {{ t('Split') }}
           </button>
@@ -193,9 +193,9 @@ function getSplitRows(hunk: DiffHunk) {
 
       <!-- 1. Unified Diff View -->
       <div v-else-if="viewMode === 'unified'">
-        <div v-for="(hunk, hIdx) in diffStore.activeDiff.hunks" :key="hIdx" class="border-b border-border/60">
+        <div v-for="(hunk, hIdx) in diffStore.activeDiff.hunks" :key="hIdx" class="border-b border-[var(--hig-hairline)]">
           <!-- Hunk Header Bar -->
-          <div class="bg-muted/70 text-muted-foreground px-3 py-1 flex items-center justify-between select-none text-[11px] font-semibold sticky top-0 z-10 backdrop-blur-sm border-b border-border/50">
+          <div class="bg-[var(--hig-toolbar-bg)] text-muted-foreground px-3 py-1 flex items-center justify-between select-none text-[11px] font-semibold sticky top-0 z-10 border-b border-[var(--hig-hairline)]">
             <span>{{ hunk.header }}</span>
             <div v-if="!diffStore.commitId && !diffStore.branchComparison" class="flex items-center gap-1.5">
               <button
@@ -266,9 +266,9 @@ function getSplitRows(hunk: DiffHunk) {
 
       <!-- 2. Split (Side-by-Side) Diff View -->
       <div v-else-if="viewMode === 'split'">
-        <div v-for="(hunk, hIdx) in diffStore.activeDiff.hunks" :key="hIdx" class="border-b border-border/60">
+        <div v-for="(hunk, hIdx) in diffStore.activeDiff.hunks" :key="hIdx" class="border-b border-[var(--hig-hairline)]">
           <!-- Hunk Header Bar -->
-          <div class="bg-muted/70 text-muted-foreground px-3 py-1 flex items-center justify-between select-none text-[11px] font-semibold sticky top-0 z-10 backdrop-blur-sm border-b border-border/50">
+          <div class="bg-[var(--hig-toolbar-bg)] text-muted-foreground px-3 py-1 flex items-center justify-between select-none text-[11px] font-semibold sticky top-0 z-10 border-b border-[var(--hig-hairline)]">
             <span>{{ hunk.header }}</span>
             <div v-if="!diffStore.commitId && !diffStore.branchComparison" class="flex items-center gap-1.5">
               <button

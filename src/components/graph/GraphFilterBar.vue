@@ -112,8 +112,8 @@ onUnmounted(() => window.removeEventListener('click', handleWindowClick));
 </script>
 
 <template>
-  <div ref="rootRef" class="h-9 border-b border-border bg-card flex items-center px-2.5 gap-1.5 select-none relative z-20">
-    <label class="h-6 min-w-40 max-w-64 flex-1 flex items-center gap-1.5 rounded-[4px] border border-input bg-background/85 px-2 text-muted-foreground transition-all hover:border-primary/50 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+  <div ref="rootRef" class="h-[36px] border-b border-[var(--hig-hairline)] bg-[var(--hig-toolbar-bg)] flex items-center px-2.5 gap-1.5 select-none relative z-20">
+    <label class="h-[26px] min-w-40 max-w-64 flex-1 flex items-center gap-1.5 rounded-[7px] border border-[var(--hig-hairline)] bg-[var(--hig-input-fill)] px-2.5 text-muted-foreground transition-all hover:bg-[var(--hig-hover-fill)] hover:border-[var(--hig-hairline-strong)] focus-within:bg-card focus-within:border-[hsl(var(--ring)/0.78)] focus-within:shadow-[0_0_0_2.5px_hsl(var(--ring)/0.16)]">
       <Search class="w-3.5 h-3.5 shrink-0" />
       <input
         :value="modelValue.query"
@@ -187,7 +187,7 @@ onUnmounted(() => window.removeEventListener('click', handleWindowClick));
         <ChevronDown class="w-3 h-3 transition-transform duration-150" :class="{ 'rotate-180': activeMenu === 'path' }" />
       </button>
       <div v-if="activeMenu === 'path'" class="arco-popover graph-filter-menu w-64 p-2">
-        <div class="flex items-center gap-1.5 rounded-[4px] border border-input bg-background px-2 h-7 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20">
+        <div class="flex items-center gap-1.5 rounded-[7px] border border-[var(--hig-hairline-strong)] bg-[var(--hig-input-fill)] px-2.5 h-[28px] focus-within:bg-card focus-within:border-[hsl(var(--ring)/0.8)] focus-within:shadow-[0_0_0_2.5px_hsl(var(--ring)/0.16)]">
           <Search class="w-3 h-3 text-muted-foreground" />
           <input
             :value="modelValue.path"
@@ -222,27 +222,29 @@ onUnmounted(() => window.removeEventListener('click', handleWindowClick));
 .graph-filter-button {
   align-items: center;
   border: 1px solid transparent;
-  border-radius: 4px;
-  color: hsl(var(--muted-foreground));
+  border-radius: var(--radius-control);
+  color: hsl(var(--text-secondary));
   display: inline-flex;
   font-size: calc(11px * var(--gitbx-font-scale, 1));
   font-weight: 500;
   gap: 0.25rem;
   height: 24px;
-  padding: 0 0.5rem;
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+  padding: 0 8px;
+  transition:
+    background-color var(--duration-micro) var(--ease-apple),
+    border-color var(--duration-micro) var(--ease-apple),
+    color var(--duration-micro) var(--ease-apple);
   white-space: nowrap;
 }
 
 .graph-filter-button:hover {
-  background: var(--arco-fill-2);
-  border-color: hsl(var(--border));
+  background: var(--hig-hover-fill);
   color: hsl(var(--foreground));
 }
 
 .graph-filter-button.is-active {
-  background: hsl(var(--primary) / 0.1);
-  border-color: hsl(var(--primary) / 0.35);
+  background: hsl(var(--primary) / 0.14);
+  border-color: transparent;
   color: hsl(var(--primary));
 }
 
@@ -255,6 +257,6 @@ onUnmounted(() => window.removeEventListener('click', handleWindowClick));
 }
 
 .graph-filter-option {
-  min-height: 26px;
+  min-height: 25px;
 }
 </style>

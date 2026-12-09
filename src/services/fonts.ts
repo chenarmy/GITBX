@@ -202,7 +202,7 @@ export function isKnownFontId(id: string): boolean {
   return FONT_MAP.has(id);
 }
 
-export const BASE_FONT_SIZE = 12;
+export const BASE_FONT_SIZE = 14;
 export const DEFAULT_FONT_SIZE = 14;
 export const MIN_FONT_SIZE = 11;
 export const MAX_FONT_SIZE = 20;

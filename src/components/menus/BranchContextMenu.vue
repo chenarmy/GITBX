@@ -345,7 +345,7 @@ onUnmounted(() => {
           <span>{{ t('Push...') }}</span>
         </button>
 
-        <div class="mx-1 px-2.5 py-1.5 flex items-center gap-2 text-muted-foreground text-[11px]">
+        <div class="px-2.5 py-1.5 flex items-center gap-2 text-muted-foreground text-[11px]">
           <Globe class="w-3.5 h-3.5 shrink-0 opacity-70" />
           <span class="truncate">{{ t("Tracked Branch '{branch}'", { branch: trackedBranchName }) }}</span>
         </div>
@@ -569,7 +569,7 @@ onUnmounted(() => {
           <ArrowUpCircle class="w-3.5 h-3.5 text-emerald-500 shrink-0" />
           <span>{{ t('Push...') }}</span>
         </button>
-        <div class="mx-1 px-2.5 py-1.5 flex items-center gap-2 text-muted-foreground text-[11px]">
+        <div class="px-2.5 py-1.5 flex items-center gap-2 text-muted-foreground text-[11px]">
           <Globe class="w-3.5 h-3.5 shrink-0 opacity-70" />
           <span class="truncate">{{ t("Tracked Branch '{branch}'", { branch: trackedBranchName }) }}</span>
         </div>

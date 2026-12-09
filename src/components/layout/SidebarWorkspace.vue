@@ -711,25 +711,25 @@ async function handleDeleteTag(name: string) {
 
 <template>
   <aside class="dbx-sidebar w-full h-full max-h-full min-h-0 self-stretch flex flex-col select-none overflow-hidden text-xs">
-    <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain divide-y divide-border/70">
+    <div class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain divide-y divide-[var(--hig-hairline)]">
     <!-- Repositories Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <div
         @click="isReposOpen = !isReposOpen"
         @contextmenu.prevent.stop="openWorkspaceContextMenu($event)"
-        class="dbx-section-heading flex items-center justify-between px-1.5 py-1 mb-1 rounded-[4px] cursor-pointer hover:text-foreground transition-colors"
+        class="dbx-section-heading flex items-center justify-between px-2 mb-1 rounded-[6px] cursor-pointer hover:text-foreground transition-colors"
       >
         <div class="flex items-center gap-1 min-w-0">
-          <button @click.stop="discoverRoots" :disabled="!repoStore.activeRepoPath" class="p-0.5 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors" :title="t('Discover Nested Git Roots')"><FolderTree class="w-3.5 h-3.5" /></button>
+          <button @click.stop="discoverRoots" :disabled="!repoStore.activeRepoPath" class="p-0.5 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors" :title="t('Discover Nested Git Roots')"><FolderTree class="w-3.5 h-3.5" /></button>
           <component :is="isReposOpen ? ChevronDown : ChevronRight" class="w-3 h-3" />
           <span class="truncate">{{ t('Repositories') }}</span>
-          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-secondary text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.repoList.length }}</span>
+          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-[var(--hig-input-fill)] text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.repoList.length }}</span>
         </div>
         <div class="flex items-center gap-0.5 shrink-0">
           <button
             @click.stop="handleCreateGroup()"
             data-testid="sidebar-new-repo-group-btn"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground transition-colors"
             :title="t('New Group')"
           >
             <FolderPlus class="w-3.5 h-3.5" />
@@ -737,14 +737,14 @@ async function handleDeleteTag(name: string) {
           <button
             @click.stop="repoStore.openModal('remote')"
             :disabled="!repoStore.activeRepoPath"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
             :title="t('View and edit Git remotes')"
           >
             <GitFork class="w-3.5 h-3.5" />
           </button>
           <button
             @click.stop="openAddRepoModal()"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground transition-colors"
             :title="t('Add Repository')"
           >
             <Plus class="w-3.5 h-3.5" />
@@ -811,7 +811,7 @@ async function handleDeleteTag(name: string) {
             </div>
           </div>
 
-          <div v-if="!collapsedRepoGroups.has(group.name)" class="ml-2.5 pl-1.5 border-l border-border/70 space-y-0.5">
+          <div v-if="!collapsedRepoGroups.has(group.name)" class="ml-2.5 pl-1.5 border-l border-[var(--hig-hairline)] space-y-0.5">
             <div
               v-if="group.repos.length === 0"
               class="px-2 py-1 text-[10px] text-muted-foreground/75 italic select-none"
@@ -834,9 +834,9 @@ async function handleDeleteTag(name: string) {
               @keydown.space.prevent="handleSwitchRepo(repo.path)"
               role="button"
               tabindex="0"
-              class="relative flex min-w-0 items-center justify-between px-2 py-1.5 rounded-[4px] cursor-pointer transition-colors text-xs group"
+              class="relative flex min-w-0 items-center justify-between min-h-[28px] px-2 py-1 rounded-[7px] cursor-pointer transition-colors text-xs group"
               :class="[
-                repoStore.activeRepoPath === repo.path ? 'bg-primary/10 text-primary font-semibold border border-primary/25' : 'text-foreground hover:bg-accent/70',
+                repoStore.activeRepoPath === repo.path ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]',
                 draggingRepoPath === repo.path ? 'opacity-50' : '',
               ]"
             >
@@ -911,9 +911,9 @@ async function handleDeleteTag(name: string) {
             @keydown.space.prevent="handleSwitchRepo(repo.path)"
             role="button"
             tabindex="0"
-            class="relative flex min-w-0 items-center justify-between px-2 py-1.5 rounded-[4px] cursor-pointer transition-colors text-xs group"
+            class="relative flex min-w-0 items-center justify-between min-h-[28px] px-2 py-1 rounded-[7px] cursor-pointer transition-colors text-xs group"
             :class="[
-              repoStore.activeRepoPath === repo.path ? 'bg-primary/10 text-primary font-semibold border border-primary/25' : 'text-foreground hover:bg-accent/70',
+              repoStore.activeRepoPath === repo.path ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]',
               draggingRepoPath === repo.path ? 'opacity-50' : '',
             ]"
           >
@@ -959,19 +959,19 @@ async function handleDeleteTag(name: string) {
     </div>
 
     <!-- Local Branches Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <div
         @click="isBranchesOpen = !isBranchesOpen"
-        class="dbx-section-heading flex items-center justify-between px-1.5 py-1 rounded-[4px] cursor-pointer hover:text-foreground transition-colors"
+        class="dbx-section-heading flex items-center justify-between px-2 rounded-[6px] cursor-pointer hover:text-foreground transition-colors"
       >
         <div class="flex items-center gap-1">
           <component :is="isBranchesOpen ? ChevronDown : ChevronRight" class="w-3 h-3" />
           <span>{{ t('Local Branches') }}</span>
-          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-secondary text-[10px] font-medium tabular-nums text-muted-foreground">{{ localBranches.length }}</span>
+          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-[var(--hig-input-fill)] text-[10px] font-medium tabular-nums text-muted-foreground">{{ localBranches.length }}</span>
         </div>
         <button
           @click.stop="repoStore.openModal('branch')"
-          class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+          class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground transition-colors"
           :title="t('Create Branch')"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -996,8 +996,8 @@ async function handleDeleteTag(name: string) {
             @click="handleLocateCommit(row.branch.target_commit_id)"
             @contextmenu.prevent="openContextMenu($event, row.branch)"
             :title="t('Click to locate in log; double-click to checkout')"
-            class="flex min-w-0 items-center justify-between px-2 py-1.5 rounded-[4px] cursor-pointer transition-colors text-xs group"
-            :class="row.branch.is_head ? 'bg-primary/10 text-primary font-semibold border-l-2 border-primary' : 'text-foreground hover:bg-accent/70'"
+            class="flex min-w-0 items-center justify-between min-h-[27px] px-2 py-1 rounded-[7px] cursor-pointer transition-colors text-xs group"
+            :class="row.branch.is_head ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
             :style="{ paddingLeft: `${0.5 + row.depth * 0.8}rem` }"
           >
             <div class="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
@@ -1037,13 +1037,13 @@ async function handleDeleteTag(name: string) {
     </div>
 
     <!-- Worktrees Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <button
-        class="w-full flex items-center justify-between rounded-[4px] px-2 py-1.5 text-muted-foreground hover:bg-accent/70 hover:text-foreground transition-colors"
+        class="w-full flex items-center justify-between rounded-[7px] px-2 py-1.5 text-muted-foreground hover:bg-[var(--hig-hover-fill)] hover:text-foreground transition-colors"
         :title="t('Manage Worktrees')"
         @click="repoStore.openModal('worktreeManager')"
       >
-        <span class="flex items-center gap-1.5 text-[10px] font-semibold tracking-wider uppercase">
+        <span class="flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.03em] uppercase">
           <FolderGit2 class="w-3.5 h-3.5 text-teal-500" />
           {{ t('Worktrees') }}
         </span>
@@ -1052,15 +1052,15 @@ async function handleDeleteTag(name: string) {
     </div>
 
     <!-- Remote Branches Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <div
         @click="isRemotesOpen = !isRemotesOpen"
-        class="dbx-section-heading flex items-center justify-between px-1.5 py-1 rounded-[4px] cursor-pointer hover:text-foreground transition-colors"
+        class="dbx-section-heading flex items-center justify-between px-2 rounded-[6px] cursor-pointer hover:text-foreground transition-colors"
       >
         <div class="flex items-center gap-1">
           <component :is="isRemotesOpen ? ChevronDown : ChevronRight" class="w-3 h-3" />
           <span>{{ t('Remote Branches') }}</span>
-          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-secondary text-[10px] font-medium tabular-nums text-muted-foreground">{{ remoteBranches.length }}</span>
+          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-[var(--hig-input-fill)] text-[10px] font-medium tabular-nums text-muted-foreground">{{ remoteBranches.length }}</span>
         </div>
       </div>
 
@@ -1082,7 +1082,7 @@ async function handleDeleteTag(name: string) {
             @click="handleLocateCommit(row.branch.target_commit_id)"
             @contextmenu.prevent="openContextMenu($event, row.branch)"
             :title="t('Click to locate in log; double-click to checkout')"
-            class="flex items-center gap-1.5 px-2 py-1 rounded-[4px] hover:bg-accent/70 hover:text-foreground cursor-pointer truncate text-xs transition-colors"
+            class="flex items-center gap-1.5 min-h-[26px] px-2 py-1 rounded-[7px] hover:bg-[var(--hig-hover-fill)] hover:text-foreground cursor-pointer truncate text-xs transition-colors"
             :style="{ paddingLeft: `${0.5 + row.depth * 0.8}rem` }"
           >
             <Globe class="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -1093,22 +1093,22 @@ async function handleDeleteTag(name: string) {
     </div>
 
     <!-- Tags Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <div
         @click="isTagsOpen = !isTagsOpen"
-        class="dbx-section-heading flex items-center justify-between px-1.5 py-1 rounded-[4px] cursor-pointer hover:text-foreground transition-colors"
+        class="dbx-section-heading flex items-center justify-between px-2 rounded-[6px] cursor-pointer hover:text-foreground transition-colors"
       >
         <div class="flex items-center gap-1 min-w-0">
           <component :is="isTagsOpen ? ChevronDown : ChevronRight" class="w-3 h-3 shrink-0" />
           <span class="truncate">{{ t('Tags') }}</span>
-          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-secondary text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.tags.length }}</span>
+          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-[var(--hig-input-fill)] text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.tags.length }}</span>
         </div>
         <div class="flex items-center gap-0.5 shrink-0">
           <button
             @click.stop="handleSyncTags"
             :disabled="isSyncingTags || !repoStore.remotes.length"
             data-testid="sync-tags-btn"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
             :title="t('Sync Tags')"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="isSyncingTags ? 'animate-spin' : ''" />
@@ -1117,14 +1117,14 @@ async function handleDeleteTag(name: string) {
             @click.stop="handlePushAllTags"
             :disabled="!repoStore.tags.length || !repoStore.remotes.length"
             data-testid="push-all-tags-btn"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground disabled:opacity-40 transition-colors"
             :title="t('Push All Tags')"
           >
             <ArrowUpCircle class="w-3.5 h-3.5" />
           </button>
           <button
             @click.stop="repoStore.openModal('tag')"
-            class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+            class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground transition-colors"
             :title="t('Create Tag')"
           >
             <Plus class="w-3.5 h-3.5" />
@@ -1133,18 +1133,18 @@ async function handleDeleteTag(name: string) {
       </div>
 
       <div v-if="isTagsOpen" class="mt-1 space-y-1 text-muted-foreground">
-        <div v-if="repoStore.tags.length > 10" class="relative px-1">
+        <div v-if="repoStore.tags.length > 10" class="relative px-0.5">
           <Search class="w-3 h-3 text-muted-foreground/70 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             v-model="tagFilterQuery"
             type="text"
             :placeholder="t('Filter tags...')"
-            class="w-full h-6 pl-6 pr-6 text-[11px] rounded-[4px] bg-background border border-border/80 text-foreground placeholder:text-muted-foreground/70 focus:outline-none focus:ring-1 focus:ring-primary/50"
+            class="arco-input arco-input-sm !h-[26px] pl-6 pr-6"
           />
           <button
             v-if="tagFilterQuery"
             @click.stop="tagFilterQuery = ''"
-            class="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded hover:bg-accent text-muted-foreground hover:text-foreground"
+            class="absolute right-2 top-1/2 -translate-y-1/2 p-0.5 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground"
           >
             <X class="w-3 h-3" />
           </button>
@@ -1159,7 +1159,7 @@ async function handleDeleteTag(name: string) {
             v-for="tag in visibleTags"
             :key="tag.name"
             @click="handleLocateCommit(tag.target_commit_id)"
-            class="group/tag flex items-center justify-between gap-1 px-2 py-1 rounded-[4px] hover:bg-accent/70 hover:text-foreground cursor-pointer text-xs transition-colors"
+            class="group/tag flex items-center justify-between gap-1 min-h-[26px] px-2 py-1 rounded-[7px] hover:bg-[var(--hig-hover-fill)] hover:text-foreground cursor-pointer text-xs transition-colors"
             :title="tag.message ? `${tag.name}: ${tag.message}` : tag.name"
           >
             <div class="flex items-center gap-1.5 min-w-0 flex-1">
@@ -1170,14 +1170,14 @@ async function handleDeleteTag(name: string) {
               <button
                 v-if="repoStore.remotes.length > 0"
                 @click.stop="handlePushTag(tag.name)"
-                class="p-0.5 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground"
+                class="p-0.5 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground"
                 :title="t('Push Tag')"
               >
                 <ArrowUpCircle class="w-3 h-3" />
               </button>
               <button
                 @click.stop="handleDeleteTag(tag.name)"
-                class="p-0.5 rounded-[4px] hover:bg-destructive/15 text-muted-foreground hover:text-destructive"
+                class="p-0.5 rounded-[5px] hover:bg-destructive/15 text-muted-foreground hover:text-destructive"
                 :title="t('Delete Tag')"
               >
                 <Trash2 class="w-3 h-3" />
@@ -1188,7 +1188,7 @@ async function handleDeleteTag(name: string) {
           <button
             v-if="filteredTags.length > visibleTags.length"
             @click.stop="visibleTagLimit += 100"
-            class="w-full py-1 px-2 text-[11px] text-primary hover:bg-primary/10 rounded-[4px] transition-colors text-center font-medium"
+            class="w-full py-1 px-2 text-[11px] text-primary hover:bg-primary/12 rounded-[6px] transition-colors text-center font-medium"
           >
             {{ t('Show more ({count} remaining)', { count: filteredTags.length - visibleTags.length }) }}
           </button>
@@ -1197,19 +1197,19 @@ async function handleDeleteTag(name: string) {
     </div>
 
     <!-- Stashes Section -->
-    <div class="p-2">
+    <div class="px-1.5 py-2">
       <div
         @click="isStashesOpen = !isStashesOpen"
-        class="dbx-section-heading flex items-center justify-between px-1.5 py-1 rounded-[4px] cursor-pointer hover:text-foreground transition-colors"
+        class="dbx-section-heading flex items-center justify-between px-2 rounded-[6px] cursor-pointer hover:text-foreground transition-colors"
       >
         <div class="flex items-center gap-1">
           <component :is="isStashesOpen ? ChevronDown : ChevronRight" class="w-3 h-3" />
           <span>{{ t('Stashes') }}</span>
-          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-secondary text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.stashes.length }}</span>
+          <span class="ml-0.5 px-1.5 py-0 rounded-full bg-[var(--hig-input-fill)] text-[10px] font-medium tabular-nums text-muted-foreground">{{ repoStore.stashes.length }}</span>
         </div>
         <button
           @click.stop="repoStore.openModal('stash')"
-          class="p-1 rounded-[4px] hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
+          class="p-1 rounded-[5px] hover:bg-[var(--hig-hover-fill)] text-muted-foreground hover:text-foreground transition-colors"
           :title="t('Save Stash')"
         >
           <Plus class="w-3.5 h-3.5" />
@@ -1221,7 +1221,7 @@ async function handleDeleteTag(name: string) {
           v-for="stash in repoStore.stashes"
           :key="stash.index"
           @click="repoStore.openModal('stash')"
-          class="flex items-center justify-between px-2 py-1 rounded-[4px] hover:bg-accent/70 hover:text-foreground cursor-pointer truncate group text-xs transition-colors"
+          class="flex items-center justify-between min-h-[26px] px-2 py-1 rounded-[7px] hover:bg-[var(--hig-hover-fill)] hover:text-foreground cursor-pointer truncate group text-xs transition-colors"
         >
           <div class="flex items-center gap-1.5 truncate">
             <Archive class="w-3.5 h-3.5 text-orange-500 shrink-0" />
@@ -1375,21 +1375,22 @@ async function handleDeleteTag(name: string) {
 }
 .branch-directory-row {
   align-items: center;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   color: hsl(var(--muted-foreground));
   cursor: pointer;
   display: flex;
-  font-size: calc(10px * var(--gitbx-font-scale, 1));
+  font-size: calc(10.5px * var(--gitbx-font-scale, 1));
   font-weight: 600;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  min-height: 25px;
   min-width: 0;
-  padding-bottom: 0.3rem;
-  padding-right: 0.5rem;
-  padding-top: 0.3rem;
-  transition: background-color 120ms ease, color 120ms ease;
+  padding: 3px 8px;
+  transition:
+    background-color var(--duration-micro) var(--ease-apple),
+    color var(--duration-micro) var(--ease-apple);
 }
 .branch-directory-row:hover {
-  background: hsl(var(--accent) / 0.7);
+  background: var(--hig-hover-fill);
   color: hsl(var(--foreground));
 }
 </style>

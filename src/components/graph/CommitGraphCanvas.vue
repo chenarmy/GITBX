@@ -27,12 +27,12 @@ const filters = ref<GraphFilters>({
 const commitContextMenu = ref<{ commit: GraphCommitNode; x: number; y: number } | null>(null);
 
 const LANE_COLORS = [
-  '#165DFF', // Arco Blue
-  '#722ED1', // Arco Purple
-  '#00B42A', // Arco Green
-  '#FF7D00', // Arco Orange
-  '#F53F3F', // Arco Red
-  '#14C9C9', // Arco Cyan
+  '#0A84FF', // Apple HIG Blue
+  '#BF5AF2', // Apple HIG Purple
+  '#30D158', // Apple HIG Green
+  '#FF9F0A', // Apple HIG Orange
+  '#FF453A', // Apple HIG Red
+  '#64D2FF', // Apple HIG Cyan
 ];
 
 const ROW_HEIGHT = 28;
@@ -229,7 +229,7 @@ function formatTime(timestamp: number) {
 </script>
 
 <template>
-  <div class="dbx-graph flex-1 flex flex-col bg-card overflow-hidden border-b border-border text-xs">
+  <div class="dbx-graph flex-1 flex flex-col bg-card overflow-hidden text-xs">
     <GraphFilterBar
       v-model="filters"
       :commits="repoStore.commitNodes"
@@ -239,13 +239,13 @@ function formatTime(timestamp: number) {
       @search-all="handleSearchAll"
     />
 
-    <!-- Header row -->
-    <div class="dbx-pane-header h-7 border-b border-border flex items-center text-muted-foreground font-semibold px-2.5 select-none">
+    <!-- Header row (FILEX table header density: 26px) -->
+    <div class="h-[26px] bg-card border-b border-[var(--hig-hairline)] flex items-center text-[10px] tracking-[0.02em] text-muted-foreground font-semibold px-3 select-none shrink-0">
       <div class="shrink-0 pl-2" :style="{ width: `${graphWidth}px` }">{{ t('Graph') }}</div>
       <div class="flex-1 pl-2">{{ t('Description') }}</div>
       <div class="w-32">{{ t('Author') }}</div>
       <div class="w-24">{{ t('Date') }}</div>
-      <div class="w-20 font-mono text-[11px]">{{ t('Commit') }}</div>
+      <div class="w-20 font-mono">{{ t('Commit') }}</div>
     </div>
 
     <!-- Scrollable commit list + canvas -->
@@ -274,8 +274,8 @@ function formatTime(timestamp: number) {
             :id="`commit-${commit.id}`"
             @click="handleSelectCommit(commit)"
             @contextmenu.prevent="openCommitContextMenu($event, commit)"
-            class="h-7 flex items-center px-2.5 cursor-pointer transition-colors select-none border-b border-border/40 hover:bg-accent/60"
-            :class="repoStore.selectedCommit?.id === commit.id ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground'"
+            class="h-[28px] flex items-center px-3 cursor-pointer transition-colors select-none hover:bg-[var(--hig-hover-fill)]"
+            :class="repoStore.selectedCommit?.id === commit.id ? '!bg-primary/14 text-primary font-semibold' : 'text-foreground'"
           >
             <!-- Graph lane placeholder spacing -->
             <div class="shrink-0" :style="{ width: `${graphWidth}px` }"></div>

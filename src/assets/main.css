@@ -5,97 +5,183 @@
 @layer base {
   /* App font settings (driven by Settings → Font, see services/fonts.ts). */
   :root {
-    --gitbx-font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --gitbx-font-family: "HarmonyOS Sans SC", "HarmonyOS Sans", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", Inter, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif;
     --gitbx-font-size: 14px;
-    --gitbx-font-scale: 1.1666666667;
-    --gitbx-mono-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+    --gitbx-font-scale: 1;
+    --gitbx-mono-family: "JetBrains Mono", "Cascadia Mono", "Cascadia Code", "SF Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   }
 
-  /* Arco Design Dark Theme Tokens */
+  /* Apple HIG Obsidian Dark Palette (aligned with FILEX UI specification) */
   :root {
-    --background: 240 6% 10%;
-    --foreground: 220 14% 91%;
-    --card: 240 2% 14%;
-    --card-foreground: 220 14% 91%;
-    --popover: 240 2% 17%;
-    --popover-foreground: 220 14% 91%;
-    --primary: 220 100% 62%;
+    color-scheme: dark;
+    --background: 228 14% 8%;
+    --foreground: 220 20% 94%;
+    --text-secondary: 220 12% 72%;
+    --card: 227 14% 11.5%;
+    --card-foreground: 220 20% 94%;
+    --popover: 227 15% 15%;
+    --popover-foreground: 220 20% 94%;
+    --surface-inset: 228 14% 9.5%;
+    --fill-subtle: 227 13% 14.5%;
+    --primary: 210 100% 52%;
+    --primary-hover: 210 100% 59%;
+    --primary-active: 211 100% 47%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 2% 19%;
-    --secondary-foreground: 220 10% 82%;
-    --muted: 240 3% 15%;
-    --muted-foreground: 220 6% 59%;
-    --accent: 240 2% 22%;
-    --accent-foreground: 0 0% 96%;
-    --destructive: 1 90% 67%;
+    --secondary: 227 12% 16.5%;
+    --secondary-hover: 227 12% 20%;
+    --secondary-foreground: 220 20% 94%;
+    --muted: 227 12% 15.5%;
+    --muted-foreground: 220 10% 56%;
+    --accent: 227 13% 20%;
+    --accent-foreground: 220 24% 98%;
+    --destructive: 3 100% 61%;
+    --destructive-hover: 3 100% 67%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 3% 21%;
-    --input: 240 3% 26%;
-    --ring: 220 100% 62%;
-    --radius: 0.375rem;
+    --warning: 36 100% 52%;
+    --success: 135 64% 50%;
+    --border: 227 12% 20%;
+    --border-subtle: 227 12% 16%;
+    --input: 227 12% 24%;
+    --input-hover: 227 12% 33%;
+    --ring: 210 100% 52%;
 
-    --arco-success: 132 67% 46%;
-    --arco-warning: 31 100% 59%;
-    --arco-danger: 1 90% 67%;
-    --arco-fill-1: #202022;
-    --arco-fill-2: #2a2a2e;
-    --arco-fill-3: #36363b;
-    --arco-header-bg: #1e1e21;
-    --arco-sidebar-bg: #18181b;
-    --arco-backdrop: rgba(10, 10, 14, 0.65);
-    --arco-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.24);
-    --arco-shadow-popover: 0 6px 18px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --arco-shadow-modal: 0 16px 40px rgba(0, 0, 0, 0.56), 0 0 0 1px rgba(255, 255, 255, 0.07);
+    /* Concentric Optical Radii & Apple Easing (FILEX HIG) */
+    --radius-xs: 4px;
+    --radius-control: 6px;
+    --radius: 7px;
+    --radius-panel: 10px;
+    --radius-card: 10px;
+    --radius-popover: 10px;
+    --radius-dialog: 14px;
+    --duration-micro: 140ms;
+    --duration-modal: 190ms;
+    --ease-apple: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Apple HIG Materiality, Vibrancy & Specular Tokens (Dark) */
+    --hig-sidebar-bg: rgba(23, 25, 32, 0.86);
+    --hig-toolbar-bg: rgba(25, 27, 35, 0.88);
+    --hig-surface-elevated: rgba(34, 37, 47, 0.94);
+    --hig-glass-bg: rgba(28, 30, 39, 0.88);
+    --hig-menu-bg: rgba(32, 35, 45, 0.94);
+    --hig-hairline: rgba(255, 255, 255, 0.08);
+    --hig-hairline-strong: rgba(255, 255, 255, 0.14);
+    --hig-hover-fill: rgba(255, 255, 255, 0.065);
+    --hig-active-fill: rgba(255, 255, 255, 0.11);
+    --hig-input-fill: rgba(255, 255, 255, 0.055);
+    --hig-segmented-bg: rgba(255, 255, 255, 0.055);
+    --hig-segmented-thumb: rgba(255, 255, 255, 0.13);
+    --hig-specular-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.15);
+    --hig-specular-subtle: inset 0 0.5px 0 rgba(255, 255, 255, 0.07);
+    --hig-shadow-thumb: 0 1px 3px rgba(0, 0, 0, 0.36), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+    --hig-ambient-mesh: radial-gradient(960px circle at 10% 0%, rgba(10, 132, 255, 0.06), transparent 52%),
+      radial-gradient(760px circle at 90% 10%, rgba(94, 92, 230, 0.045), transparent 48%);
+
+    /* Layered Directional Elevation (FILEX HIG) */
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.30), inset 0 0.5px 0 rgba(255, 255, 255, 0.12);
+    --shadow-popover: 0 14px 36px rgba(0, 0, 0, 0.52), 0 0 0 0.5px rgba(255, 255, 255, 0.12), inset 0 0.5px 0 rgba(255, 255, 255, 0.16);
+    --shadow-dialog: 0 26px 68px rgba(0, 0, 0, 0.62), 0 0 0 0.5px rgba(255, 255, 255, 0.14), inset 0 0.5px 0 rgba(255, 255, 255, 0.18);
+    --shadow-toast: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 0.5px rgba(255, 255, 255, 0.12);
+
+    /* Backward-compatible semantic aliases (HSL triplets so hsl(var(...)) works everywhere) */
+    --arco-success: 135 64% 50%;
+    --arco-warning: 36 100% 52%;
+    --arco-danger: 3 100% 61%;
+    --arco-fill-1: 228 14% 9.5%;
+    --arco-fill-2: 227 13% 14.5%;
+    --arco-fill-3: 227 12% 18%;
+    --arco-header-bg: var(--hig-toolbar-bg);
+    --arco-sidebar-bg: var(--hig-sidebar-bg);
+    --arco-backdrop: rgba(0, 0, 0, 0.42);
+    --arco-shadow-card: var(--hig-specular-subtle);
+    --arco-shadow-popover: var(--shadow-popover);
+    --arco-shadow-modal: var(--shadow-dialog);
   }
 
-  /* Arco Design Light Theme Tokens */
+  /* Apple HIG Sequoia Light Palette (aligned with FILEX UI specification) */
   .light {
-    --background: 220 14% 96%;
-    --foreground: 222 18% 13%;
+    color-scheme: light;
+    --background: 228 24% 96%;
+    --foreground: 224 18% 12%;
+    --text-secondary: 220 12% 40%;
     --card: 0 0% 100%;
-    --card-foreground: 222 18% 13%;
+    --card-foreground: 224 18% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 18% 13%;
-    --primary: 222 100% 54%;
+    --popover-foreground: 224 18% 12%;
+    --surface-inset: 225 18% 95%;
+    --fill-subtle: 225 18% 93.5%;
+    --primary: 211 100% 50%;
+    --primary-hover: 211 100% 44%;
+    --primary-active: 212 100% 39%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 220 14% 95%;
-    --secondary-foreground: 220 13% 28%;
-    --muted: 220 16% 97%;
-    --muted-foreground: 220 9% 54%;
-    --accent: 220 14% 93%;
-    --accent-foreground: 222 18% 13%;
-    --destructive: 0 89% 61%;
+    --secondary: 225 16% 94%;
+    --secondary-hover: 225 16% 90%;
+    --secondary-foreground: 224 18% 14%;
+    --muted: 225 16% 94.5%;
+    --muted-foreground: 220 9% 46%;
+    --accent: 225 16% 90.5%;
+    --accent-foreground: 224 18% 12%;
+    --destructive: 3 100% 45%;
+    --destructive-hover: 3 100% 40%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 14% 90%;
-    --input: 220 13% 84%;
-    --ring: 222 100% 54%;
+    --warning: 32 100% 42%;
+    --success: 135 58% 34%;
+    --border: 224 14% 87%;
+    --border-subtle: 224 14% 91.5%;
+    --input: 224 12% 81%;
+    --input-hover: 224 12% 71%;
+    --ring: 211 100% 50%;
 
-    --arco-success: 133 100% 35%;
-    --arco-warning: 29 100% 50%;
-    --arco-danger: 0 89% 61%;
-    --arco-fill-1: #f7f8fa;
-    --arco-fill-2: #f2f3f5;
-    --arco-fill-3: #e5e6eb;
-    --arco-header-bg: #ffffff;
-    --arco-sidebar-bg: #f7f8fa;
-    --arco-backdrop: rgba(29, 33, 41, 0.48);
-    --arco-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.04);
-    --arco-shadow-popover: 0 4px 12px rgba(0, 0, 0, 0.10), 0 0 0 1px rgba(0, 0, 0, 0.05);
-    --arco-shadow-modal: 0 12px 32px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+    /* Apple HIG Materiality, Vibrancy & Specular Tokens (Light) */
+    --hig-sidebar-bg: rgba(242, 244, 248, 0.92);
+    --hig-toolbar-bg: rgba(248, 249, 252, 0.94);
+    --hig-surface-elevated: #ffffff;
+    --hig-glass-bg: rgba(252, 252, 254, 0.92);
+    --hig-menu-bg: rgba(252, 252, 254, 0.95);
+    --hig-hairline: rgba(15, 23, 42, 0.08);
+    --hig-hairline-strong: rgba(15, 23, 42, 0.14);
+    --hig-hover-fill: rgba(15, 23, 42, 0.048);
+    --hig-active-fill: rgba(15, 23, 42, 0.085);
+    --hig-input-fill: rgba(15, 23, 42, 0.045);
+    --hig-segmented-bg: rgba(15, 23, 42, 0.055);
+    --hig-segmented-thumb: #ffffff;
+    --hig-specular-top: inset 0 0.5px 0 rgba(255, 255, 255, 0.95);
+    --hig-specular-subtle: inset 0 0.5px 0 rgba(255, 255, 255, 0.72);
+    --hig-shadow-thumb: 0 1px 2.5px rgba(15, 23, 42, 0.11), 0 0 0 0.5px rgba(15, 23, 42, 0.05);
+    --hig-ambient-mesh: radial-gradient(960px circle at 10% 0%, rgba(0, 122, 255, 0.05), transparent 50%),
+      radial-gradient(760px circle at 90% 10%, rgba(88, 86, 214, 0.035), transparent 46%);
+
+    --shadow-sm: 0 1px 2.5px rgba(15, 23, 42, 0.08), 0 0 0 0.5px rgba(15, 23, 42, 0.04);
+    --shadow-popover: 0 12px 32px rgba(15, 23, 42, 0.14), 0 0 0 0.5px rgba(15, 23, 42, 0.08);
+    --shadow-dialog: 0 24px 60px rgba(15, 23, 42, 0.19), 0 0 0 0.5px rgba(15, 23, 42, 0.09);
+    --shadow-toast: 0 10px 28px rgba(15, 23, 42, 0.14), 0 0 0 0.5px rgba(15, 23, 42, 0.07);
+
+    --arco-success: 135 58% 34%;
+    --arco-warning: 32 100% 42%;
+    --arco-danger: 3 100% 45%;
+    --arco-fill-1: 225 18% 95%;
+    --arco-fill-2: 225 18% 93.5%;
+    --arco-fill-3: 225 16% 90%;
+    --arco-header-bg: var(--hig-toolbar-bg);
+    --arco-sidebar-bg: var(--hig-sidebar-bg);
+    --arco-backdrop: rgba(15, 23, 42, 0.32);
+    --arco-shadow-card: var(--hig-specular-subtle);
+    --arco-shadow-popover: var(--shadow-popover);
+    --arco-shadow-modal: var(--shadow-dialog);
   }
 
   * {
-    border-color: hsl(var(--border));
+    border-color: var(--hig-hairline);
   }
 
   html,
   body,
   #app {
-    background: hsl(var(--background));
+    background-color: hsl(var(--background));
+    background-image: var(--hig-ambient-mesh);
   }
 
   html {
-    /* Scales every rem-based Tailwind size (text-xs/sm/base/...) with the font setting. */
+    /* Scales every rem-based Tailwind size with Settings → Font (1.0 at default 14px). */
     font-size: calc(16px * var(--gitbx-font-scale, 1));
   }
 
@@ -103,6 +189,7 @@
     color: hsl(var(--foreground));
     font-family: var(--gitbx-font-family);
     font-size: var(--gitbx-font-size, 14px);
+    line-height: 1.45;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -118,47 +205,61 @@
   input[type="checkbox"],
   input[type="radio"] {
     accent-color: hsl(var(--primary));
+    cursor: pointer;
+  }
+
+  input[type="checkbox"]:disabled,
+  input[type="radio"]:disabled {
+    cursor: not-allowed;
   }
 
   svg.lucide {
     stroke-width: 1.75;
     flex-shrink: 0;
+    vertical-align: middle;
+  }
+
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.72);
+    outline-offset: 1px;
   }
 }
 
-/* Global scrollbars styled for Arco Design */
+/* Global scrollbars aligned with FILEX (6px pill thumb) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--muted-foreground) / 0.24) transparent;
+}
+
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--muted-foreground) / 0.25);
-  border-radius: 9999px;
-  border: 1px solid transparent;
-  background-clip: content-box;
+  background: hsl(var(--muted-foreground) / 0.22);
+  border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--muted-foreground) / 0.48);
-  border: 1px solid transparent;
-  background-clip: content-box;
+  background: hsl(var(--muted-foreground) / 0.44);
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
 
 /*
- * So "Font Size" applies app-wide: the codebase sizes dense UI labels with
- * fixed px utilities. Scale those overrides with the same factor as rem text.
+ * So "Font Size" applies app-wide: dense UI labels sized with fixed px utilities
+ * scale with the same factor as rem text (1.0 at default 14px).
  */
 .text-\[9px\] { font-size: calc(9px * var(--gitbx-font-scale, 1)) !important; }
 .text-\[10px\] { font-size: calc(10px * var(--gitbx-font-scale, 1)) !important; }
 .text-\[11px\] { font-size: calc(11px * var(--gitbx-font-scale, 1)) !important; }
 .text-\[12px\] { font-size: calc(12px * var(--gitbx-font-scale, 1)) !important; }
+.text-\[13px\] { font-size: calc(13px * var(--gitbx-font-scale, 1)) !important; }
 
-/* Arco Keyframes */
+/* Apple HIG Motion Keyframes */
 @keyframes arcoFadeIn {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -167,18 +268,18 @@
 @keyframes arcoModalIn {
   from {
     opacity: 0;
-    transform: scale(0.96) translateY(4px);
+    transform: translateY(-6px) scale(0.985);
   }
   to {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
 @keyframes arcoMenuIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(-4px) scale(0.985);
   }
   to {
     opacity: 1;
@@ -189,138 +290,361 @@
 @keyframes arcoToastIn {
   from {
     opacity: 0;
-    transform: translateX(18px);
+    transform: translateY(-6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateX(0);
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 
 @layer components {
-  /* Arco Buttons */
+  /* FILEX HIG Tactile Controls & Buttons */
   .arco-btn {
-    @apply inline-flex items-center justify-center gap-1.5 rounded-[4px] px-3 h-7 text-xs font-medium transition-all duration-150 select-none disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 active:scale-[0.98];
+    @apply inline-flex items-center justify-center gap-1.5 px-3 font-medium select-none disabled:opacity-45 disabled:pointer-events-none focus-visible:outline-none active:scale-[0.98];
+    min-height: 28px;
+    height: 28px;
+    border-radius: var(--radius);
+    font-size: calc(11.5px * var(--gitbx-font-scale, 1));
+    line-height: 1.25;
+    white-space: nowrap;
+    transition:
+      color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple),
+      border-color var(--duration-micro) var(--ease-apple),
+      box-shadow var(--duration-micro) var(--ease-apple),
+      transform var(--duration-micro) var(--ease-apple);
   }
   .arco-btn-sm {
-    @apply h-6 px-2.5 text-[11px] gap-1;
+    min-height: 24px;
+    height: 24px;
+    padding-inline: 8px;
+    gap: 4px;
+    border-radius: var(--radius-control);
+    font-size: calc(11px * var(--gitbx-font-scale, 1));
   }
   .arco-btn-lg {
-    @apply h-8 px-4 text-xs gap-1.5;
+    min-height: 30px;
+    height: 30px;
+    padding-inline: 14px;
+    gap: 6px;
+    font-size: calc(12px * var(--gitbx-font-scale, 1));
   }
   .arco-btn-primary {
-    @apply bg-primary text-primary-foreground hover:brightness-110 active:brightness-95 shadow-sm;
+    color: hsl(var(--primary-foreground));
+    background: hsl(var(--primary));
+    border: 1px solid transparent;
+    box-shadow:
+      0 1px 3px hsl(var(--primary) / 0.3),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.32);
+  }
+  .arco-btn-primary:hover:not(:disabled) {
+    background: hsl(var(--primary-hover));
+  }
+  .arco-btn-primary:active:not(:disabled) {
+    background: hsl(var(--primary-active));
   }
   .arco-btn-secondary {
-    background: var(--arco-fill-2);
-    @apply text-foreground border border-transparent hover:bg-accent hover:border-border/70;
+    color: hsl(var(--foreground));
+    background: var(--hig-input-fill);
+    border: 1px solid var(--hig-hairline-strong);
+  }
+  .arco-btn-secondary:hover:not(:disabled) {
+    background: var(--hig-hover-fill);
+    border-color: hsl(var(--input-hover));
   }
   .arco-btn-outline {
-    @apply bg-card text-foreground border border-border hover:border-primary/60 hover:text-primary hover:bg-primary/[0.04];
+    color: hsl(var(--foreground));
+    background: hsl(var(--card));
+    border: 1px solid var(--hig-hairline-strong);
+  }
+  .arco-btn-outline:hover:not(:disabled) {
+    background: var(--hig-hover-fill);
+    border-color: hsl(var(--input-hover));
   }
   .arco-btn-dashed {
-    @apply bg-transparent text-muted-foreground border border-dashed border-border hover:border-primary/60 hover:text-primary hover:bg-primary/[0.03];
+    color: hsl(var(--muted-foreground));
+    background: transparent;
+    border: 1px dashed var(--hig-hairline-strong);
+  }
+  .arco-btn-dashed:hover:not(:disabled) {
+    color: hsl(var(--primary));
+    border-color: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary) / 0.06);
   }
   .arco-btn-text {
-    @apply bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent/75;
+    color: hsl(var(--text-secondary));
+    background: transparent;
+    border: 1px solid transparent;
+  }
+  .arco-btn-text:hover:not(:disabled) {
+    color: hsl(var(--foreground));
+    background: var(--hig-hover-fill);
   }
   .arco-btn-danger {
-    background: hsl(var(--arco-danger));
-    @apply text-white hover:brightness-110 active:brightness-95;
+    color: hsl(var(--destructive-foreground));
+    background: hsl(var(--destructive));
+    border: 1px solid transparent;
+    box-shadow:
+      0 1px 3px hsl(var(--destructive) / 0.28),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.24);
+  }
+  .arco-btn-danger:hover:not(:disabled) {
+    background: hsl(var(--destructive-hover));
   }
   .arco-btn-danger-outline {
-    @apply bg-card text-destructive border border-destructive/35 hover:bg-destructive/10 hover:border-destructive/60;
+    color: hsl(var(--destructive));
+    background: hsl(var(--destructive) / 0.08);
+    border: 1px solid hsl(var(--destructive) / 0.28);
+  }
+  .arco-btn-danger-outline:hover:not(:disabled) {
+    background: hsl(var(--destructive) / 0.14);
+    border-color: hsl(var(--destructive) / 0.45);
   }
   .arco-btn-success {
-    background: hsl(var(--arco-success));
-    @apply text-white hover:brightness-110 active:brightness-95;
+    color: #ffffff;
+    background: hsl(var(--success));
+    border: 1px solid transparent;
+    box-shadow:
+      0 1px 3px hsl(var(--success) / 0.28),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  }
+  .arco-btn-success:hover:not(:disabled) {
+    filter: brightness(1.06);
   }
   .arco-btn-warning {
-    background: hsl(var(--arco-warning));
-    @apply text-white hover:brightness-110 active:brightness-95;
+    color: #ffffff;
+    background: hsl(var(--warning));
+    border: 1px solid transparent;
+    box-shadow:
+      0 1px 3px hsl(var(--warning) / 0.28),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.28);
+  }
+  .arco-btn-warning:hover:not(:disabled) {
+    filter: brightness(1.06);
   }
 
+  /* Icon Buttons (27x27 standard, 24x24 compact — FILEX HIG) */
   .arco-icon-btn {
-    @apply inline-flex items-center justify-center w-7 h-7 rounded-[4px] text-muted-foreground hover:text-foreground hover:bg-accent/80 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:opacity-40 disabled:pointer-events-none;
+    @apply inline-flex items-center justify-center select-none disabled:opacity-40 disabled:pointer-events-none active:scale-[0.96];
+    width: 27px;
+    height: 27px;
+    border-radius: var(--radius);
+    border: 1px solid transparent;
+    color: hsl(var(--text-secondary));
+    background: transparent;
+    transition:
+      color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple),
+      border-color var(--duration-micro) var(--ease-apple),
+      transform var(--duration-micro) var(--ease-apple);
+  }
+  .arco-icon-btn:hover:not(:disabled) {
+    color: hsl(var(--foreground));
+    background: var(--hig-hover-fill);
   }
   .arco-icon-btn-sm {
-    @apply w-6 h-6;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--radius-control);
   }
 
-  /* Arco Form Controls */
+  /* Form Controls (FILEX HIG optical inputs) */
   .arco-input,
   .arco-select {
-    @apply w-full h-8 px-2.5 rounded-[4px] border border-input bg-background/85 text-xs text-foreground placeholder:text-muted-foreground/60 transition-all hover:border-primary/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50;
+    @apply w-full text-foreground placeholder:text-muted-foreground/65 disabled:opacity-50;
+    height: 30px;
+    padding-inline: 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hig-hairline-strong);
+    background: var(--hig-input-fill);
+    font-size: calc(12px * var(--gitbx-font-scale, 1));
+    transition:
+      border-color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple),
+      box-shadow var(--duration-micro) var(--ease-apple);
+  }
+  .arco-input:hover:not(:disabled),
+  .arco-select:hover:not(:disabled) {
+    background: var(--hig-hover-fill);
+    border-color: hsl(var(--input-hover));
+  }
+  .arco-input:focus,
+  .arco-input:focus-visible,
+  .arco-select:focus,
+  .arco-select:focus-visible {
+    outline: none;
+    background: hsl(var(--card));
+    border-color: hsl(var(--ring) / 0.8);
+    box-shadow: 0 0 0 2.5px hsl(var(--ring) / 0.16);
   }
   .arco-input-sm,
   .arco-select-sm {
-    @apply h-7 px-2 text-[11px];
+    height: 26px;
+    padding-inline: 8px;
+    border-radius: var(--radius-control);
+    font-size: calc(11px * var(--gitbx-font-scale, 1));
   }
   .arco-textarea {
-    @apply w-full px-2.5 py-2 rounded-[4px] border border-input bg-background/85 text-xs text-foreground placeholder:text-muted-foreground/60 leading-relaxed transition-all hover:border-primary/50 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:opacity-50;
+    @apply w-full text-foreground placeholder:text-muted-foreground/65 leading-relaxed disabled:opacity-50;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    border: 1px solid var(--hig-hairline-strong);
+    background: var(--hig-input-fill);
+    font-size: calc(12px * var(--gitbx-font-scale, 1));
+    transition:
+      border-color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple),
+      box-shadow var(--duration-micro) var(--ease-apple);
+  }
+  .arco-textarea:hover:not(:disabled) {
+    background: var(--hig-hover-fill);
+    border-color: hsl(var(--input-hover));
+  }
+  .arco-textarea:focus,
+  .arco-textarea:focus-visible {
+    outline: none;
+    background: hsl(var(--card));
+    border-color: hsl(var(--ring) / 0.8);
+    box-shadow: 0 0 0 2.5px hsl(var(--ring) / 0.16);
   }
 
-  /* Arco Modals & Dialogs */
+  /* FILEX HIG Floating Frosted Sheets & Dialogs */
   .arco-modal-backdrop {
     @apply fixed inset-0 z-50 flex items-center justify-center p-4;
     background: var(--arco-backdrop);
-    backdrop-filter: blur(4px);
-    animation: arcoFadeIn 150ms ease-out;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    animation: arcoFadeIn var(--duration-micro) var(--ease-apple);
   }
   .arco-modal {
-    @apply bg-popover text-popover-foreground border border-border/80 rounded-[8px] overflow-hidden flex flex-col w-full;
-    box-shadow: var(--arco-shadow-modal);
-    animation: arcoModalIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    @apply text-popover-foreground overflow-hidden flex flex-col w-full;
+    background: var(--hig-glass-bg);
+    backdrop-filter: blur(34px) saturate(190%);
+    -webkit-backdrop-filter: blur(34px) saturate(190%);
+    border: 1px solid var(--hig-hairline-strong);
+    border-radius: var(--radius-dialog);
+    box-shadow: var(--shadow-dialog);
+    animation: arcoModalIn var(--duration-modal) var(--ease-apple);
   }
   .arco-modal-header {
-    @apply flex items-center justify-between px-5 h-12 border-b border-border/80 shrink-0 bg-card/60;
+    @apply flex items-center justify-between shrink-0;
+    min-height: 46px;
+    padding: 10px 14px 10px 20px;
+    background: transparent;
+    border-bottom: 1px solid var(--hig-hairline);
   }
   .arco-modal-title-group {
     @apply flex items-center gap-2.5 min-w-0;
   }
   .arco-modal-icon {
-    @apply w-7 h-7 rounded-[6px] bg-primary/10 text-primary flex items-center justify-center shrink-0;
+    @apply w-7 h-7 bg-primary/10 text-primary flex items-center justify-center shrink-0;
+    border-radius: var(--radius);
   }
   .arco-modal-title {
-    @apply text-[13px] font-semibold text-foreground tracking-tight truncate;
+    @apply font-semibold text-foreground tracking-tight truncate;
+    font-size: calc(13px * var(--gitbx-font-scale, 1));
   }
   .arco-modal-close {
-    @apply inline-flex items-center justify-center w-7 h-7 rounded-[4px] text-muted-foreground hover:text-foreground hover:bg-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35 disabled:opacity-45 shrink-0;
+    @apply inline-flex items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-45 shrink-0;
+    width: 27px;
+    height: 27px;
+    border-radius: var(--radius);
+    transition:
+      color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple);
+  }
+  .arco-modal-close:hover:not(:disabled) {
+    background: var(--hig-hover-fill);
   }
   .arco-modal-body {
-    @apply p-5 space-y-4 overflow-y-auto flex-1 text-xs;
+    @apply overflow-y-auto flex-1 text-xs space-y-3.5;
+    padding: 16px 20px;
   }
   .arco-modal-footer {
-    @apply px-5 py-3 border-t border-border/80 flex items-center justify-end gap-2 shrink-0;
-    background: var(--arco-fill-1);
+    @apply flex items-center justify-end gap-2 shrink-0;
+    padding: 11px 20px;
+    background: var(--hig-input-fill);
+    border-top: 1px solid var(--hig-hairline);
   }
 
-  /* Arco Floating Popovers & Menus */
+  /* macOS Translucent Context Menus & Popovers (FILEX HIG) */
   .arco-popover,
   .arco-menu {
-    @apply bg-popover text-popover-foreground border border-border/90 rounded-[6px] py-1.5;
-    box-shadow: var(--arco-shadow-popover);
-    animation: arcoMenuIn 130ms cubic-bezier(0.22, 1, 0.36, 1);
+    @apply text-popover-foreground;
+    padding: 4px;
+    background: var(--hig-menu-bg);
+    backdrop-filter: blur(28px) saturate(190%);
+    -webkit-backdrop-filter: blur(28px) saturate(190%);
+    border: 1px solid var(--hig-hairline-strong);
+    border-radius: var(--radius-popover);
+    box-shadow: var(--shadow-popover);
+    animation: arcoMenuIn var(--duration-micro) var(--ease-apple);
   }
   .arco-menu-section {
-    @apply px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/80;
+    padding: 4px 9px 3px;
+    font-size: calc(10px * var(--gitbx-font-scale, 1));
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: hsl(var(--muted-foreground));
   }
   .arco-menu-divider {
-    @apply my-1 border-t border-border/70;
+    margin: 4px 6px;
+    height: 1px;
+    border: 0;
+    background: var(--hig-hairline);
   }
   .arco-menu-item {
-    @apply w-[calc(100%-8px)] mx-1 px-2.5 py-1.5 rounded-[4px] text-left text-xs flex items-center gap-2 text-foreground hover:bg-primary/10 hover:text-primary transition-colors;
+    @apply w-full text-left flex items-center gap-2 text-foreground;
+    min-height: 25px;
+    padding: 3px 9px;
+    border-radius: var(--radius-control);
+    font-size: calc(11.5px * var(--gitbx-font-scale, 1));
+    transition:
+      color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple);
+  }
+  .arco-menu-item:hover:not(:disabled),
+  .arco-menu-item:focus-visible:not(:disabled) {
+    background: hsl(var(--primary));
+    color: #ffffff;
+  }
+  .arco-menu-item:hover:not(:disabled) svg,
+  .arco-menu-item:focus-visible:not(:disabled) svg,
+  .arco-menu-item:hover:not(:disabled) .text-muted-foreground,
+  .arco-menu-item:focus-visible:not(:disabled) .text-muted-foreground {
+    color: rgba(255, 255, 255, 0.94);
   }
   .arco-menu-item-danger {
-    @apply text-destructive hover:bg-destructive/10 hover:text-destructive;
+    color: hsl(var(--destructive));
+  }
+  .arco-menu-item-danger:hover:not(:disabled),
+  .arco-menu-item-danger:focus-visible:not(:disabled) {
+    background: hsl(var(--destructive));
+    color: #ffffff;
   }
 
-  /* Arco Tabs & Segmented Controls */
+  /* Apple HIG Tabs & Segmented Controls */
   .arco-tabs {
-    @apply flex items-center gap-5 border-b border-border px-5 shrink-0;
+    @apply flex items-center gap-5 shrink-0;
+    padding-inline: 20px;
+    border-bottom: 1px solid var(--hig-hairline);
   }
   .arco-tab {
-    @apply relative py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors inline-flex items-center gap-1.5;
+    @apply relative py-2.5 text-xs font-medium text-muted-foreground hover:text-foreground inline-flex items-center gap-1.5;
+    transition: color var(--duration-micro) var(--ease-apple);
   }
   .arco-tab-active {
     @apply text-primary font-semibold;
@@ -337,84 +661,182 @@
   }
 
   .arco-segmented {
-    @apply inline-flex items-center p-0.5 rounded-[4px] border border-border/70;
-    background: var(--arco-fill-2);
+    @apply inline-flex items-center;
+    padding: 2px;
+    gap: 2px;
+    border-radius: var(--radius);
+    background: var(--hig-segmented-bg);
+    border: 1px solid var(--hig-hairline);
   }
   .arco-segmented-item {
-    @apply px-2.5 py-1 rounded-[3px] text-[11px] font-medium text-muted-foreground hover:text-foreground transition-all inline-flex items-center justify-center gap-1.5;
+    @apply font-medium inline-flex items-center justify-center gap-1.5;
+    min-height: 22px;
+    padding: 2px 9px;
+    border-radius: calc(var(--radius) - 2px);
+    font-size: calc(10.5px * var(--gitbx-font-scale, 1));
+    color: hsl(var(--text-secondary));
+    transition:
+      color var(--duration-micro) var(--ease-apple),
+      background-color var(--duration-micro) var(--ease-apple),
+      box-shadow var(--duration-micro) var(--ease-apple);
+  }
+  .arco-segmented-item:hover:not(.arco-segmented-item-active) {
+    color: hsl(var(--foreground));
+    background: var(--hig-hover-fill);
   }
   .arco-segmented-item-active {
-    @apply bg-card text-foreground font-semibold;
-    box-shadow: var(--arco-shadow-card);
+    color: hsl(var(--foreground));
+    background: var(--hig-segmented-thumb);
+    box-shadow: var(--hig-shadow-thumb);
+    font-weight: 600;
   }
 
-  /* Arco Cards, Tags & Alerts */
+  /* Apple System Settings Grouped Cards, Tags & Alerts */
   .arco-card {
-    @apply bg-card border border-border rounded-[6px];
-    box-shadow: var(--arco-shadow-card);
+    background: hsl(var(--card));
+    border: 1px solid var(--hig-hairline);
+    border-radius: var(--radius-card);
+    box-shadow: var(--hig-specular-subtle);
   }
   .arco-tag {
-    @apply inline-flex items-center gap-1 px-1.5 py-0.5 rounded-[3px] text-[10px] font-medium leading-none border;
+    @apply inline-flex items-center gap-1 font-medium leading-none border;
+    padding: 2px 6px;
+    border-radius: var(--radius-xs);
+    font-size: calc(10px * var(--gitbx-font-scale, 1));
+  }
+  .arco-tag-neutral {
+    background: var(--hig-input-fill);
+    border-color: var(--hig-hairline);
+    color: hsl(var(--text-secondary));
+  }
+  .arco-tag-primary {
+    background: hsl(var(--primary) / 0.13);
+    border-color: hsl(var(--primary) / 0.25);
+    color: hsl(var(--primary));
+  }
+  .arco-tag-success {
+    background: hsl(var(--success) / 0.13);
+    border-color: hsl(var(--success) / 0.25);
+    color: hsl(var(--success));
+  }
+  .arco-tag-warning {
+    background: hsl(var(--warning) / 0.13);
+    border-color: hsl(var(--warning) / 0.25);
+    color: hsl(var(--warning));
+  }
+  .arco-tag-danger {
+    background: hsl(var(--destructive) / 0.13);
+    border-color: hsl(var(--destructive) / 0.25);
+    color: hsl(var(--destructive));
   }
   .arco-alert {
-    @apply rounded-[6px] border px-3 py-2.5 text-xs flex items-start gap-2.5;
+    @apply border text-xs flex items-start gap-2.5;
+    padding: 10px 12px;
+    border-radius: var(--radius-card);
+    border-color: var(--hig-hairline-strong);
+    background: var(--hig-input-fill);
+  }
+  .arco-alert-warning {
+    background: hsl(var(--warning) / 0.11);
+    border-color: hsl(var(--warning) / 0.26);
+    color: hsl(var(--warning));
   }
 }
 
-/* Workbench Surface Helpers */
+/* Workbench Surface Helpers (FILEX HIG Materiality) */
+.dbx-shell {
+  background-color: hsl(var(--background));
+  background-image: var(--hig-ambient-mesh);
+}
+
 .dbx-shell .dbx-header {
-  background: var(--arco-header-bg);
-  border-bottom-color: hsl(var(--border));
+  height: 44px;
+  padding-inline: 12px 10px;
+  background: var(--hig-toolbar-bg);
+  border-bottom: 1px solid var(--hig-hairline);
+  box-shadow: var(--hig-specular-subtle);
 }
 
 .dbx-shell .dbx-toolbar {
-  background: hsl(var(--card));
+  background: var(--hig-toolbar-bg);
+  border-bottom: 1px solid var(--hig-hairline);
 }
 
 .dbx-shell .dbx-sidebar {
-  background: var(--arco-sidebar-bg);
+  background: var(--hig-sidebar-bg);
+}
+
+.dbx-shell .dbx-footer {
+  height: 24px;
+  padding-inline: 12px;
+  background: var(--hig-toolbar-bg);
+  border-top: 1px solid var(--hig-hairline);
+  font-size: calc(10px * var(--gitbx-font-scale, 1));
 }
 
 .dbx-shell .dbx-section-heading {
+  height: 24px;
   color: hsl(var(--muted-foreground));
   font-size: calc(10px * var(--gitbx-font-scale, 1));
   font-weight: 600;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
 .dbx-shell .dbx-selected {
-  background: hsl(var(--primary) / 0.12);
+  background: hsl(var(--primary) / 0.14);
   color: hsl(var(--primary));
 }
 
 .dbx-shell .dbx-pane-header {
-  background: var(--arco-fill-1);
+  background: var(--hig-toolbar-bg);
+  border-bottom-color: var(--hig-hairline);
   color: hsl(var(--muted-foreground));
   font-size: calc(11px * var(--gitbx-font-scale, 1));
 }
 
 .dbx-shell .dbx-muted-button {
-  @apply text-muted-foreground rounded-[4px] transition-colors;
+  @apply text-muted-foreground transition-colors;
+  border-radius: var(--radius-control);
 }
 
 .dbx-shell .dbx-muted-button:hover {
-  @apply text-foreground bg-accent/80;
+  color: hsl(var(--foreground));
+  background: var(--hig-hover-fill);
 }
 
 .dbx-shell .dbx-icon-button {
-  @apply h-7 w-7 rounded-[4px] inline-flex items-center justify-center transition-colors;
+  @apply inline-flex items-center justify-center transition-colors;
+  width: 27px;
+  height: 27px;
+  border-radius: var(--radius);
 }
 
 .dbx-shell .dbx-toolbar-button {
-  @apply h-7 px-2.5 rounded-[4px] border border-transparent text-foreground text-[11px] font-medium inline-flex items-center gap-1.5 transition-all;
+  @apply inline-flex items-center gap-1.5 font-medium whitespace-nowrap shrink-0 select-none;
+  height: 26px;
+  padding-inline: 9px;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  background: transparent;
+  color: hsl(var(--text-secondary));
+  font-size: calc(11.5px * var(--gitbx-font-scale, 1));
+  transition:
+    color var(--duration-micro) var(--ease-apple),
+    background-color var(--duration-micro) var(--ease-apple),
+    border-color var(--duration-micro) var(--ease-apple),
+    transform var(--duration-micro) var(--ease-apple);
 }
 
-.dbx-shell .dbx-toolbar-button:hover {
-  background: var(--arco-fill-2);
-  border-color: hsl(var(--border));
+.dbx-shell .dbx-toolbar-button:hover:not(:disabled) {
+  color: hsl(var(--foreground));
+  background: var(--hig-hover-fill);
+}
+
+.dbx-shell .dbx-toolbar-button:active:not(:disabled) {
+  transform: scale(0.98);
 }
 
 .arco-toast-enter {
-  animation: arcoToastIn 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  animation: arcoToastIn var(--duration-modal) var(--ease-apple);
 }

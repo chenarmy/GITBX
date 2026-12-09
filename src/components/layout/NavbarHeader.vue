@@ -195,37 +195,37 @@ onUnmounted(() => {
 
 <template>
   <header
-    class="dbx-header h-11 bg-card border-b border-border flex items-center justify-between px-3.5 text-xs select-none relative z-30"
+    class="dbx-header h-[44px] flex items-center justify-between gap-2.5 text-xs select-none relative z-30"
     data-tauri-drag-region
     @dblclick="handleHeaderDoubleClick"
   >
     <!-- Left: App Logo & Repo Dropdown Selector -->
-    <div class="flex items-center gap-2">
-      <div class="flex items-center gap-2 font-bold tracking-tight cursor-pointer hover:opacity-90 transition-opacity pr-1">
-        <img src="/favicon.png" alt="" class="w-6 h-6 shrink-0" aria-hidden="true" />
-        <span class="text-[13px] font-bold tracking-wide text-foreground">GITBX</span>
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="flex items-center gap-2 px-1.5 py-0.5 -ml-1 rounded-[7px] hover:bg-[var(--hig-hover-fill)] cursor-pointer transition-colors shrink-0">
+        <img src="/favicon.png" alt="" class="w-[23px] h-[23px] rounded-[6.5px] shrink-0 shadow-[0_2px_6px_rgba(10,132,255,0.28)]" aria-hidden="true" />
+        <span class="text-[12.5px] font-semibold tracking-[0.05em] text-foreground">GITBX</span>
       </div>
 
-      <div class="h-4 w-px bg-border/80 mx-0.5"></div>
+      <div class="h-[15px] w-px bg-[var(--hig-hairline-strong)] mx-0.5 shrink-0"></div>
 
       <!-- Repo Dropdown Menu Container -->
       <div id="repo-dropdown-container" class="relative">
         <button
           @click.stop="isRepoDropdownOpen = !isRepoDropdownOpen"
-          class="arco-btn arco-btn-secondary h-7 px-2.5 border border-border/70 hover:border-primary/40 max-w-[260px]"
+          class="arco-btn arco-btn-secondary !h-[27px] !min-h-[27px] px-2.5 max-w-[260px]"
         >
           <FolderOpen class="w-3.5 h-3.5 text-primary shrink-0" />
           <span class="truncate font-medium">{{ repoStore.repoInfo?.name || t('Select Repository') }}</span>
           <ChevronDown class="w-3 h-3 text-muted-foreground shrink-0 transition-transform duration-150" :class="{ 'rotate-180': isRepoDropdownOpen }" />
         </button>
 
-        <!-- Dropdown Popover (Arco Popover) -->
+        <!-- Dropdown Popover (FILEX HIG Translucent Menu) -->
         <div
           v-if="isRepoDropdownOpen"
-          class="arco-popover absolute left-0 top-full mt-1.5 w-80 z-50 text-xs overflow-hidden p-0"
+          class="arco-popover absolute left-0 top-full mt-1.5 w-80 z-50 text-xs overflow-hidden !p-0"
         >
-          <div class="px-3 py-2 border-b border-border/70 flex items-center justify-between bg-muted/40">
-            <span class="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{{ t('Managed Repositories') }}</span>
+          <div class="px-3 py-2 border-b border-[var(--hig-hairline)] flex items-center justify-between bg-[var(--hig-input-fill)]">
+            <span class="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.04em]">{{ t('Managed Repositories') }}</span>
             <button
               @click.stop="isRepoDropdownOpen = false; repoStore.openModal('addRepo')"
               class="inline-flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
@@ -235,20 +235,20 @@ onUnmounted(() => {
             </button>
           </div>
 
-          <div class="max-h-60 overflow-y-auto py-1 space-y-0.5">
+          <div class="max-h-60 overflow-y-auto p-1 space-y-0.5">
             <div
               v-for="repo in repoStore.repoList"
               :key="repo.path"
               @click.stop="handleSelectRepo(repo.path)"
-              class="mx-1 px-2.5 py-2 rounded-[4px] flex items-center justify-between cursor-pointer group transition-colors"
-              :class="repoStore.activeRepoPath === repo.path ? 'bg-primary/10 text-primary font-medium' : 'text-foreground hover:bg-accent/70'"
+              class="px-2.5 py-1.5 rounded-[6px] flex items-center justify-between cursor-pointer group transition-colors"
+              :class="repoStore.activeRepoPath === repo.path ? 'bg-primary/15 text-primary font-medium' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
             >
               <div class="truncate pr-2 min-w-0">
                 <div class="flex items-center gap-1.5 truncate font-medium">
                   <span class="truncate">{{ repo.name }}</span>
                   <span
                     v-if="repo.group"
-                    class="arco-tag shrink-0 bg-amber-500/10 border-amber-500/25 text-amber-600 dark:text-amber-400"
+                    class="arco-tag shrink-0 bg-amber-500/12 border-amber-500/25 text-amber-600 dark:text-amber-400"
                   >
                     {{ repo.group }}
                   </span>
@@ -283,7 +283,7 @@ onUnmounted(() => {
           <button
             @click.stop="isEditorDropdownOpen = !isEditorDropdownOpen"
             :disabled="!repoStore.activeRepoPath || Boolean(isOpeningEditor)"
-            class="arco-btn arco-btn-text h-7 px-1.5 gap-0.5"
+            class="arco-btn arco-btn-text !h-[27px] !min-h-[27px] px-1.5 gap-0.5"
             :title="t('Open Repository in Editor')"
           >
             <Code2 class="w-3.5 h-3.5" :class="{ 'animate-pulse': isOpeningEditor }" />
@@ -330,32 +330,32 @@ onUnmounted(() => {
     </div>
 
     <!-- Center: Active Repo Status Badge -->
-    <div class="flex items-center">
+    <div class="flex items-center shrink-0">
       <span
         v-if="repoStore.statusSummary.total_changes > 0"
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/25"
+        class="inline-flex items-center gap-1.5 h-[23px] px-2.5 rounded-full text-[10px] font-medium bg-[hsl(var(--warning)/0.12)] text-amber-600 dark:text-amber-300 border border-[hsl(var(--warning)/0.24)]"
       >
-        <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[hsl(var(--warning))]"></span>
         {{ t('{count} uncommitted changes', { count: repoStore.statusSummary.total_changes }) }}
       </span>
       <span
         v-else
-        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/25"
+        class="inline-flex items-center gap-1.5 h-[23px] px-2.5 rounded-full text-[10px] font-medium bg-[hsl(var(--success)/0.12)] text-emerald-600 dark:text-emerald-300 border border-[hsl(var(--success)/0.24)]"
       >
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+        <span class="w-1.5 h-1.5 rounded-full bg-[hsl(var(--success))]"></span>
         {{ t('Working tree clean') }}
       </span>
     </div>
 
     <!-- Right: AI Copilot Button, Refresh, Theme Toggle, Settings -->
-    <div class="flex items-center gap-1">
+    <div class="flex items-center gap-1 shrink-0">
       <button
         @click="aiStore.toggleSidebar()"
         :class="[
-          'arco-btn h-7 px-2.5 mr-1',
+          'arco-btn !h-[27px] !min-h-[27px] px-2.5 mr-0.5',
           aiStore.isSidebarOpen
             ? 'arco-btn-primary'
-            : 'bg-primary/10 hover:bg-primary/15 text-primary border border-primary/25'
+            : 'bg-primary/12 hover:bg-primary/18 text-primary border border-transparent'
         ]"
         :title="t('Toggle AI Chat Sidebar')"
       >
@@ -389,23 +389,26 @@ onUnmounted(() => {
         <Settings class="w-3.5 h-3.5" />
         <span
           v-if="updatesStore.hasUpdateAvailable"
-          class="absolute right-1 top-1 h-2 w-2 rounded-full bg-destructive ring-2 ring-card"
+          class="absolute right-1 top-1 h-1.5 w-1.5 rounded-full bg-primary ring-1 ring-card"
           :title="t('New version available')"
           aria-label="New version available"
         />
       </button>
 
-      <div v-if="isTauriWindow" class="h-4 w-px bg-border mx-1"></div>
-      <div v-if="isTauriWindow" class="-mr-3.5 h-11 flex items-stretch" aria-label="Window controls">
+      <div
+        v-if="isTauriWindow"
+        class="flex items-center gap-[3px] ml-1 pl-2 border-l border-[var(--hig-hairline)]"
+        aria-label="Window controls"
+      >
         <button
-          class="w-10 flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          class="inline-flex items-center justify-center w-[27px] h-[27px] rounded-[6px] text-muted-foreground hover:bg-[var(--hig-hover-fill)] hover:text-foreground transition-colors"
           :title="t('Minimize Window')"
           @click="handleMinimize"
         >
           <Minus class="w-3.5 h-3.5" />
         </button>
         <button
-          class="w-10 flex items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+          class="inline-flex items-center justify-center w-[27px] h-[27px] rounded-[6px] text-muted-foreground hover:bg-[var(--hig-hover-fill)] hover:text-foreground transition-colors"
           :title="isMaximized ? t('Restore Window') : t('Maximize Window')"
           @click="handleToggleMaximize"
         >
@@ -413,7 +416,7 @@ onUnmounted(() => {
           <Square v-else class="w-3 h-3" />
         </button>
         <button
-          class="w-11 flex items-center justify-center text-muted-foreground hover:bg-destructive hover:text-white transition-colors"
+          class="inline-flex items-center justify-center w-[27px] h-[27px] rounded-[6px] text-muted-foreground hover:bg-destructive hover:text-white transition-colors"
           :title="t('Close Window')"
           @click="handleCloseWindow"
         >

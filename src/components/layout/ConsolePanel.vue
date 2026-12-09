@@ -70,37 +70,37 @@ watch(
 </script>
 
 <template>
-  <div class="dbx-console h-full min-h-0 bg-card flex flex-col select-none text-xs z-20">
+  <div class="dbx-console h-full min-h-0 bg-popover flex flex-col select-none text-xs z-20">
     <!-- Console Toolbar Header -->
-    <div class="dbx-pane-header h-9 border-b border-border flex items-center justify-between px-3.5 select-none">
+    <div class="dbx-pane-header h-[38px] border-b border-[var(--hig-hairline)] flex items-center justify-between px-3 select-none">
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="flex items-center gap-1.5 font-semibold text-foreground shrink-0">
           <Terminal class="w-3.5 h-3.5 text-primary" />
           <span>{{ t('Output & Operation Console') }}</span>
         </div>
 
-        <div class="h-3.5 w-px bg-border"></div>
+        <div class="h-3.5 w-px bg-[var(--hig-hairline-strong)]"></div>
 
         <!-- Filter segmented tabs -->
         <div class="arco-segmented">
           <button
             @click="consoleStore.activeFilter = 'all'"
-            class="arco-segmented-item text-[11px] py-0.5 px-2"
+            class="arco-segmented-item"
             :class="{ 'arco-segmented-item-active': consoleStore.activeFilter === 'all' }"
           >
             {{ t('All') }} ({{ consoleStore.logs.length }})
           </button>
           <button
             @click="consoleStore.activeFilter = 'command'"
-            class="arco-segmented-item text-[11px] py-0.5 px-2"
+            class="arco-segmented-item"
             :class="{ 'arco-segmented-item-active': consoleStore.activeFilter === 'command' }"
           >
             {{ t('Git Commands') }} ({{ consoleStore.logs.filter(l => l.level === 'command').length }})
           </button>
           <button
             @click="consoleStore.activeFilter = 'error'"
-            class="arco-segmented-item text-[11px] py-0.5 px-2"
-            :class="consoleStore.activeFilter === 'error' ? 'arco-segmented-item-active text-destructive' : ''"
+            class="arco-segmented-item"
+            :class="consoleStore.activeFilter === 'error' ? 'arco-segmented-item-active !text-destructive' : ''"
           >
             {{ t('Errors') }} ({{ consoleStore.logs.filter(l => l.level === 'error').length }})
           </button>
@@ -108,15 +108,15 @@ watch(
       </div>
 
       <!-- Right actions: Search, Copy, Clear, Close -->
-      <div class="flex items-center gap-1.5 shrink-0">
+      <div class="flex items-center gap-1 shrink-0">
         <!-- Search filter input -->
-        <div class="relative flex items-center">
+        <div class="relative flex items-center mr-0.5">
           <Search class="w-3 h-3 text-muted-foreground absolute left-2.5 pointer-events-none" />
           <input
             v-model="searchQuery"
             type="text"
             :placeholder="t('Filter logs...')"
-            class="arco-input arco-input-sm h-6 pl-7 pr-2 w-40"
+            class="arco-input arco-input-sm !h-[24px] pl-7 pr-2 w-44"
           />
         </div>
 
@@ -158,7 +158,7 @@ watch(
       <div
         v-for="log in filteredLogs"
         :key="log.id"
-        class="flex items-start gap-2 py-1 hover:bg-accent/50 rounded-[4px] px-2 transition-colors"
+        class="flex items-start gap-2 py-1 hover:bg-[var(--hig-hover-fill)] rounded-[6px] px-2 transition-colors"
       >
         <!-- Timestamp -->
         <span class="text-muted-foreground/65 select-none shrink-0 font-sans text-[10px] mt-0.5 tabular-nums">
@@ -216,7 +216,7 @@ watch(
             {{ log.message }}
           </div>
 
-          <pre v-if="log.detail" class="mt-1 p-2 rounded-[4px] bg-muted/60 border border-border/50 text-[10px] text-muted-foreground whitespace-pre-wrap overflow-x-auto">{{ log.detail }}</pre>
+          <pre v-if="log.detail" class="mt-1 p-2 rounded-[6px] bg-[var(--hig-input-fill)] border border-[var(--hig-hairline)] text-[10px] text-muted-foreground whitespace-pre-wrap overflow-x-auto">{{ log.detail }}</pre>
         </div>
       </div>
     </div>

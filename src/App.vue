@@ -201,9 +201,9 @@ onUnmounted(() => {
       <div
         v-if="repoStore.isLoading && repoStore.repoInfo"
         data-testid="repo-refresh-overlay"
-        class="absolute inset-0 z-30 flex items-center justify-center bg-background/55 backdrop-blur-[1.5px] transition-opacity"
+        class="absolute inset-0 z-30 flex items-center justify-center bg-background/50 backdrop-blur-[2px] transition-opacity"
       >
-        <div class="arco-card px-4 py-2.5 shadow-lg border border-border/80 flex items-center gap-2.5 text-xs font-medium text-foreground">
+        <div class="arco-popover px-4 py-2.5 flex items-center gap-2.5 text-xs font-medium text-foreground">
           <Loader2 class="w-4 h-4 animate-spin text-primary shrink-0" />
           <span>{{ t('Refreshing repository...') }}</span>
         </div>
@@ -257,7 +257,7 @@ onUnmounted(() => {
     </div>
 
     <!-- Output & Operation Console Drawer -->
-    <div v-if="consoleStore.isOpen" class="relative shrink-0 border-t border-border" :style="{ height: `${consoleHeight}px` }">
+    <div v-if="consoleStore.isOpen" class="relative shrink-0 border-t border-[var(--hig-hairline)] shadow-[var(--shadow-popover)]" :style="{ height: `${consoleHeight}px` }">
       <div class="resize-handle resize-handle-y absolute left-0 right-0 top-0 z-30" role="separator" aria-orientation="horizontal" @pointerdown="startResize('console', $event)" />
       <ConsolePanel />
     </div>
@@ -305,40 +305,63 @@ html, body {
   position: relative;
   z-index: 25;
   flex: 0 0 auto;
-  background: hsl(var(--border));
-  transition: background-color 120ms ease;
+  background: transparent;
+  transition: background-color var(--duration-micro) var(--ease-apple);
   touch-action: none;
 }
 
-.resize-handle:hover,
-.dbx-resizing .resize-handle {
-  background: hsl(var(--primary) / 0.75);
+.resize-handle::before {
+  content: '';
+  position: absolute;
+  background: var(--hig-hairline);
+  transition:
+    background-color var(--duration-micro) var(--ease-apple),
+    width var(--duration-micro) var(--ease-apple),
+    height var(--duration-micro) var(--ease-apple);
 }
 
 .resize-handle-x {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: 5px;
+  transform: translateX(2px);
   cursor: col-resize;
 }
 
-.resize-handle-x::after {
-  content: '';
-  position: absolute;
-  inset: 0 -3px;
+.resize-handle-x::before {
+  top: 0;
+  bottom: 0;
+  left: 2px;
+  width: 1px;
+}
+
+.resize-handle-x:hover::before,
+.dbx-resizing .resize-handle-x:hover::before {
+  background: hsl(var(--primary) / 0.82);
+  width: 2px;
+  left: 1.5px;
 }
 
 .resize-handle-y {
-  height: 1px;
+  height: 5px;
+  margin-block: -2px;
   width: 100%;
   cursor: row-resize;
 }
 
-.resize-handle-y::after {
-  content: '';
-  position: absolute;
-  inset: -3px 0;
+.resize-handle-y::before {
+  left: 0;
+  right: 0;
+  top: 2px;
+  height: 1px;
+}
+
+.resize-handle-y:hover::before,
+.dbx-resizing .resize-handle-y:hover::before {
+  background: hsl(var(--primary) / 0.82);
+  height: 2px;
+  top: 1.5px;
 }
 
 .dbx-resizing,

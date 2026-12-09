@@ -248,13 +248,13 @@ async function handleDiscardFile(e: Event, filePath: string) {
 </script>
 
 <template>
-  <div class="dbx-staging h-full flex flex-col bg-card border-r border-border text-xs select-none overflow-hidden">
+  <div class="dbx-staging h-full flex flex-col bg-card text-xs select-none overflow-hidden">
     <!-- Conflicted Files Section -->
     <div
       v-if="repoStore.statusSummary.conflicted_files.length > 0"
-      class="max-h-[38%] min-h-[92px] flex flex-col border-b border-amber-500/35 bg-amber-500/[0.06]"
+      class="max-h-[38%] min-h-[92px] flex flex-col border-b border-[hsl(var(--warning)/0.28)] bg-[hsl(var(--warning)/0.07)]"
     >
-      <div class="h-8 px-3 flex items-center justify-between font-semibold text-amber-700 dark:text-amber-300 border-b border-amber-500/25">
+      <div class="h-[34px] px-3 flex items-center justify-between font-semibold text-amber-700 dark:text-amber-300 border-b border-[hsl(var(--warning)/0.22)]">
         <div class="flex items-center gap-1.5">
           <AlertTriangle class="w-3.5 h-3.5 text-amber-500" />
           <span>{{ t('Conflicts') }}</span>
@@ -270,7 +270,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
           v-for="file in conflictedFiles"
           :key="file.path"
           @click="diffStore.selectConflictFile(file.path)"
-          class="w-full flex items-center justify-between px-2 py-1.5 rounded-[4px] text-left transition-colors"
+          class="w-full flex items-center justify-between px-2 py-1.5 rounded-[6px] text-left transition-colors"
           :class="diffStore.selectedConflictFile === file.path ? 'bg-amber-500/20 text-amber-900 dark:text-amber-100 font-semibold' : 'text-foreground hover:bg-amber-500/10'"
         >
           <span class="flex items-center gap-1.5 min-w-0">
@@ -294,7 +294,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
       v-if="repoStore.branchComparison"
       class="flex-1 flex flex-col min-h-0"
     >
-      <div class="dbx-pane-header h-8 px-3 flex items-center justify-between font-semibold text-foreground border-b border-border">
+      <div class="dbx-pane-header h-[34px] px-3 flex items-center justify-between font-semibold text-foreground border-b border-[var(--hig-hairline)]">
         <div class="flex items-center gap-1.5 min-w-0">
           <GitCompareArrows class="w-3.5 h-3.5 text-primary shrink-0" />
           <span class="truncate text-[11px]">
@@ -315,8 +315,8 @@ async function handleDiscardFile(e: Event, filePath: string) {
           v-for="file in branchFiles"
           :key="`${file.old_path || ''}:${file.path}`"
           @click="diffStore.selectBranchComparisonFile(file.path, file.old_path, repoStore.activeRepoPath, repoStore.branchComparison!.baseCommitId, repoStore.branchComparison!.targetCommitId)"
-          class="flex items-center justify-between px-2 py-1.5 rounded-[4px] cursor-pointer transition-colors text-xs"
-          :class="diffStore.selectedFile === file.path ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-accent/70'"
+          class="flex items-center justify-between min-h-[27px] px-2 py-1 rounded-[6px] cursor-pointer transition-colors text-xs"
+          :class="diffStore.selectedFile === file.path ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
         >
           <div class="flex items-center gap-1.5 truncate">
             <component :is="getStatusIcon(file.staged_status)" class="w-3.5 h-3.5 shrink-0" :class="getStatusColor(file.staged_status)" />
@@ -341,7 +341,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
       v-else-if="repoStore.selectedCommit && diffStore.commitId"
       class="flex-1 flex flex-col min-h-0"
     >
-      <div class="dbx-pane-header h-8 px-3 flex items-center justify-between font-semibold text-foreground border-b border-border">
+      <div class="dbx-pane-header h-[34px] px-3 flex items-center justify-between font-semibold text-foreground border-b border-[var(--hig-hairline)]">
         <div class="flex items-center gap-1.5 min-w-0">
           <GitCommit class="w-3.5 h-3.5 text-primary shrink-0" />
           <span class="font-mono text-[11px] text-primary">{{ repoStore.selectedCommit.short_id }}</span>
@@ -368,8 +368,8 @@ async function handleDiscardFile(e: Event, filePath: string) {
           v-for="file in commitFiles"
           :key="file.path"
           @click="diffStore.selectFile(file.path, false, repoStore.activeRepoPath, repoStore.selectedCommit?.id)"
-          class="flex items-center justify-between px-2 py-1.5 rounded-[4px] cursor-pointer transition-colors text-xs"
-          :class="diffStore.selectedFile === file.path ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-accent/70'"
+          class="flex items-center justify-between min-h-[27px] px-2 py-1 rounded-[6px] cursor-pointer transition-colors text-xs"
+          :class="diffStore.selectedFile === file.path ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
         >
           <div class="flex items-center gap-1.5 truncate">
             <component :is="getStatusIcon(file.staged_status)" class="w-3.5 h-3.5 shrink-0" :class="getStatusColor(file.staged_status)" />
@@ -388,7 +388,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
 
     <!-- Unified working tree changes (normal working tree) -->
     <div v-else class="flex-1 flex flex-col min-h-0">
-      <div class="dbx-pane-header h-8 px-2.5 flex items-center justify-between gap-2 font-semibold text-foreground border-b border-border">
+      <div class="dbx-pane-header h-[34px] px-2.5 flex items-center justify-between gap-2 font-semibold text-foreground border-b border-[var(--hig-hairline)]">
         <label class="flex items-center gap-1.5 min-w-0 cursor-pointer">
           <input
             type="checkbox"
@@ -397,28 +397,28 @@ async function handleDiscardFile(e: Event, filePath: string) {
             @change="toggleAllChanges"
           />
           <span>{{ t('Changes') }}</span>
-          <span class="arco-tag bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25 font-semibold tabular-nums">
+          <span class="arco-tag bg-[hsl(var(--warning)/0.12)] text-amber-600 dark:text-amber-400 border-[hsl(var(--warning)/0.25)] font-semibold tabular-nums">
             {{ workingFiles.length }}
           </span>
           <span class="truncate text-[10px] font-normal text-muted-foreground tabular-nums">{{ t('{count} selected', { count: selectedCount }) }}</span>
         </label>
         <div class="arco-segmented shrink-0">
           <button
-            class="arco-segmented-item p-1"
-            :class="{ 'arco-segmented-item-active text-primary': changeView === 'grouped' }"
+            class="arco-segmented-item !px-1.5"
+            :class="{ 'arco-segmented-item-active !text-primary': changeView === 'grouped' }"
             :title="t('Group by Directory')"
             @click="setChangeView('grouped')"
           ><FolderTree class="w-3.5 h-3.5" /></button>
           <button
-            class="arco-segmented-item p-1"
-            :class="{ 'arco-segmented-item-active text-primary': changeView === 'flat' }"
+            class="arco-segmented-item !px-1.5"
+            :class="{ 'arco-segmented-item-active !text-primary': changeView === 'flat' }"
             :title="t('Flat View')"
             @click="setChangeView('flat')"
           ><ListIcon class="w-3.5 h-3.5" /></button>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-border bg-card">
+      <div class="flex items-center gap-1.5 px-2.5 py-1.5 border-b border-[var(--hig-hairline)] bg-card">
         <button
           class="change-action arco-btn arco-btn-secondary arco-btn-sm"
           :disabled="operationsLocked || (!selectedCount && !repoStore.statusSummary.unstaged_files.length && !repoStore.statusSummary.untracked_files.length)"
@@ -464,7 +464,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
               v-else
               class="change-row"
               :style="{ paddingLeft: `${1.65 + row.depth * 0.85}rem` }"
-              :class="diffStore.selectedFile === row.file.path && diffStore.isStaged === showStagedDiff(row.file) ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-accent/70'"
+              :class="diffStore.selectedFile === row.file.path && diffStore.isStaged === showStagedDiff(row.file) ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
               @click="selectWorkingFile(row.file)"
             >
               <input type="checkbox" :checked="repoStore.selectedChangePaths.includes(row.file.path)" @click.stop="repoStore.toggleChangeSelection(row.file.path)" />
@@ -482,7 +482,7 @@ async function handleDiscardFile(e: Event, filePath: string) {
             v-for="file in visibleWorkingFiles"
             :key="file.path"
             class="change-row"
-            :class="diffStore.selectedFile === file.path && diffStore.isStaged === showStagedDiff(file) ? 'bg-primary/10 text-primary font-semibold' : 'text-foreground hover:bg-accent/70'"
+            :class="diffStore.selectedFile === file.path && diffStore.isStaged === showStagedDiff(file) ? 'bg-primary/14 text-primary font-semibold' : 'text-foreground hover:bg-[var(--hig-hover-fill)]'"
             @click="selectWorkingFile(file)"
           >
             <input type="checkbox" :checked="repoStore.selectedChangePaths.includes(file.path)" @click.stop="repoStore.toggleChangeSelection(file.path)" />
@@ -505,50 +505,54 @@ async function handleDiscardFile(e: Event, filePath: string) {
 
 <style scoped>
 .change-action {
-  border-color: hsl(var(--border) / 0.7);
   height: 24px;
-  padding: 0 0.5rem;
+  min-height: 24px;
+  padding: 0 8px;
 }
 .change-row {
   align-items: center;
-  border-radius: 4px;
+  border-radius: var(--radius-control);
   cursor: pointer;
   display: flex;
   gap: 0.375rem;
+  min-height: 27px;
   min-width: 0;
-  padding: 0.32rem 0.5rem;
-  transition: background-color 120ms ease, color 120ms ease;
+  padding: 3px 8px;
+  transition:
+    background-color var(--duration-micro) var(--ease-apple),
+    color var(--duration-micro) var(--ease-apple);
 }
 .change-row:hover button {
   opacity: 1;
 }
 .tree-directory-row {
   align-items: center;
-  background: var(--arco-fill-1);
-  border-radius: 4px;
+  background: transparent;
+  border-radius: var(--radius-control);
   color: hsl(var(--muted-foreground));
   cursor: pointer;
   display: flex;
-  font-size: calc(10px * var(--gitbx-font-scale, 1));
+  font-size: calc(10.5px * var(--gitbx-font-scale, 1));
   font-weight: 600;
   gap: 0.3rem;
+  min-height: 25px;
   min-width: 0;
-  padding-bottom: 0.3rem;
-  padding-right: 0.5rem;
-  padding-top: 0.3rem;
-  transition: background-color 120ms ease, color 120ms ease;
+  padding: 3px 8px;
+  transition:
+    background-color var(--duration-micro) var(--ease-apple),
+    color var(--duration-micro) var(--ease-apple);
 }
 .tree-directory-row:hover {
-  background: var(--arco-fill-2);
+  background: var(--hig-hover-fill);
   color: hsl(var(--foreground));
 }
 .status-badge {
-  border-radius: 3px;
+  border-radius: var(--radius-xs);
   border-style: solid;
   border-width: 1px;
   flex-shrink: 0;
-  font-size: calc(9px * var(--gitbx-font-scale, 1));
+  font-size: calc(9.5px * var(--gitbx-font-scale, 1));
   font-weight: 500;
-  padding: 0.05rem 0.3rem;
+  padding: 1px 5px;
 }
 </style>

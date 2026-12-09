@@ -18,6 +18,7 @@ import type { LlmConfig } from '@/types/ai';
 import {
   MONO_FONTS,
   UI_FONTS,
+  DEFAULT_FONT_SIZE,
   clampFontSize,
   defaultFontIdForLocale,
   ensureFontLoaded,
@@ -144,7 +145,7 @@ watch([draftFontId, draftMonoFontId], () => {
 
 function restoreDefaultFont() {
   draftFontId.value = defaultFontIdForLocale(draftLanguage.value);
-  draftFontSize.value = 12;
+  draftFontSize.value = DEFAULT_FONT_SIZE;
   draftMonoFontId.value = DEFAULT_MONO_FONT_ID;
 }
 
@@ -300,7 +301,7 @@ function closeSettings() {
     </template>
 
     <template #below-header>
-      <div class="arco-tabs bg-[hsl(var(--arco-fill-1))] shrink-0">
+      <div class="arco-tabs bg-[var(--hig-input-fill)] shrink-0">
         <button
           type="button"
           class="arco-tab"
@@ -338,8 +339,8 @@ function closeSettings() {
     </template>
 
     <!-- Settings Body -->
-    <div v-show="activeTab === 'settings'" class="flex-1 overflow-y-auto p-5 space-y-4">
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2.5">
+    <div v-show="activeTab === 'settings'" class="flex-1 overflow-y-auto px-5 py-4 space-y-3.5">
+      <div class="arco-card p-3.5 space-y-2.5">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <span>{{ t('Language') }}</span>
         </div>
@@ -351,7 +352,7 @@ function closeSettings() {
       </div>
 
       <!-- Font -->
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-3">
+      <div class="arco-card p-3.5 space-y-3">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <Type class="h-3.5 w-3.5 text-[hsl(var(--arco-warning))]" />
           <span>{{ t('Font') }}</span>
@@ -457,7 +458,7 @@ function closeSettings() {
       </div>
 
       <!-- Web authentication -->
-      <div v-if="!gitApi.isTauri()" class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2">
+      <div v-if="!gitApi.isTauri()" class="arco-card p-3.5 space-y-2">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <ShieldCheck class="h-3.5 w-3.5 text-[hsl(var(--arco-success))]" />
           <span>{{ t('Web API Token') }}</span>
@@ -475,7 +476,7 @@ function closeSettings() {
       </div>
 
       <!-- Network Proxy -->
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2.5">
+      <div class="arco-card p-3.5 space-y-2.5">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <Globe2 class="w-3.5 h-3.5 text-primary" />
           <span>{{ t('Proxy Server') }}</span>
@@ -542,7 +543,7 @@ function closeSettings() {
       </div>
 
       <!-- Global SSH identity -->
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2.5">
+      <div class="arco-card p-3.5 space-y-2.5">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <KeyRound class="w-3.5 h-3.5 text-[hsl(var(--arco-success))]" />
           <span>{{ t('Global SSH Key') }}</span>
@@ -576,7 +577,7 @@ function closeSettings() {
       </div>
 
       <!-- Git Signature -->
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2.5">
+      <div class="arco-card p-3.5 space-y-2.5">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <User class="w-3.5 h-3.5 text-primary" />
           <span>{{ t('Git User Signature') }}</span>
@@ -594,7 +595,7 @@ function closeSettings() {
       </div>
 
       <!-- AI Provider Configuration -->
-      <div class="rounded-[8px] border border-border/80 bg-[hsl(var(--arco-fill-1))] p-3.5 space-y-2.5">
+      <div class="arco-card p-3.5 space-y-2.5">
         <div class="flex items-center gap-1.5 text-[12px] font-semibold text-foreground">
           <Cpu class="w-3.5 h-3.5 text-purple-500" />
           <span>{{ t('AI Copilot & LLM Provider') }}</span>

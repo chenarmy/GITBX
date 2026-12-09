@@ -102,7 +102,7 @@ async function handleCommitAndPush() {
 </script>
 
 <template>
-  <div class="dbx-commit-box h-full min-h-0 overflow-hidden bg-card flex flex-col p-3 text-xs select-none">
+  <div class="dbx-commit-box h-full min-h-0 overflow-hidden bg-card flex flex-col p-2.5 text-xs select-none">
     <!-- Conventional Commit shortcuts & AI Trigger -->
     <div class="commit-tools mb-2 flex min-w-0 items-center gap-1">
       <div class="commit-shortcuts flex min-w-0 flex-1 items-center gap-1 overflow-hidden">
@@ -110,7 +110,7 @@ async function handleCommitAndPush() {
           v-for="tag in CONVENTIONAL_TAGS"
           :key="tag"
           @click="insertPrefix(tag)"
-          class="shortcut-tag px-2 py-0.5 rounded-[4px] bg-secondary/90 hover:bg-primary/10 hover:text-primary hover:border-primary/35 border border-border/70 text-muted-foreground font-mono text-[10px] font-medium transition-colors shrink-0"
+          class="shortcut-tag h-[22px] px-2 rounded-[6px] bg-[var(--hig-input-fill)] hover:bg-primary/14 hover:text-primary hover:border-transparent border border-[var(--hig-hairline)] text-muted-foreground font-mono text-[10px] font-medium transition-colors shrink-0"
         >
           {{ tag }}
         </button>
@@ -120,13 +120,13 @@ async function handleCommitAndPush() {
         <button v-if="commitTemplate" @click="applyTemplate" class="arco-icon-btn arco-icon-btn-sm" :title="t('Apply Commit Template')"><FileText class="w-3.5 h-3.5" /></button>
         <button
           @click="aiStore.openAiModal()"
-          class="arco-btn arco-btn-sm bg-primary/10 hover:bg-primary/15 text-primary border border-primary/25 h-6 px-2 shrink-0 whitespace-nowrap"
+          class="arco-btn arco-btn-sm bg-primary/12 hover:bg-primary/18 text-primary border border-transparent shrink-0 whitespace-nowrap"
           :title="t('Open AI Commit & Assistant Modal')"
         >
           <Sparkles class="w-3 h-3 text-primary" />
           <span class="ai-message-label">{{ t('AI Msg') }}</span>
         </button>
-        <button @click="showAdvanced = !showAdvanced" class="arco-icon-btn arco-icon-btn-sm" :class="showAdvanced ? 'text-primary bg-primary/10' : ''" :title="t('Commit Options')"><Settings2 class="w-3.5 h-3.5" /></button>
+        <button @click="showAdvanced = !showAdvanced" class="arco-icon-btn arco-icon-btn-sm" :class="showAdvanced ? '!text-primary !bg-primary/14' : ''" :title="t('Commit Options')"><Settings2 class="w-3.5 h-3.5" /></button>
       </div>
     </div>
 
@@ -144,7 +144,7 @@ async function handleCommitAndPush() {
     </div>
 
     <!-- Bottom Actions: Author info & Commit / Push Buttons -->
-    <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-border/80 gap-2">
+    <div class="flex items-center justify-between mt-2 pt-2 border-t border-[var(--hig-hairline)] gap-2">
       <div class="text-[11px] text-muted-foreground truncate flex-1">
         {{ t('Committer:') }} <span class="font-semibold text-foreground">{{ settingsStore.authorName }}</span>
         <span v-if="!amend" class="ml-1 tabular-nums">· {{ t('{count} selected', { count: repoStore.selectedChangePaths.length }) }}</span>

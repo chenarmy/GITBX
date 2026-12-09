@@ -334,11 +334,11 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
 </script>
 
 <template>
-  <div class="dbx-toolbar flex flex-col bg-card border-b border-border">
+  <div class="dbx-toolbar flex flex-col">
     <!-- In-progress Operation Banner (Merge / Rebase / Cherry-pick / Revert) -->
     <div
       v-if="repoStore.repoInfo?.is_merging || repoStore.repoInfo?.is_rebasing || repoStore.repoInfo?.is_cherry_picking || repoStore.repoInfo?.is_reverting"
-      class="min-h-9 py-1 bg-amber-500/10 border-b border-amber-500/25 px-3.5 flex items-center justify-between gap-2 text-xs text-amber-700 dark:text-amber-300 select-none"
+      class="min-h-[34px] py-1 bg-[hsl(var(--warning)/0.11)] border-b border-[hsl(var(--warning)/0.24)] px-3 flex items-center justify-between gap-2 text-xs text-amber-700 dark:text-amber-300 select-none"
     >
       <div class="flex items-center gap-2 min-w-0">
         <AlertTriangle class="w-4 h-4 text-amber-500 shrink-0" />
@@ -426,8 +426,8 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
     </div>
 
     <!-- Main Toolbar Row -->
-    <div class="dbx-toolbar-actions h-10 flex items-center justify-between px-3.5 text-xs select-none">
-      <div class="flex items-center gap-1 min-w-0">
+    <div class="dbx-toolbar-actions h-[36px] flex items-center justify-between px-3 text-xs select-none">
+      <div class="flex items-center gap-0.5 min-w-0">
         <!-- Fetch Button -->
         <button
           @click="handleFetch"
@@ -464,7 +464,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
           <span>{{ isPushing ? t('Pushing...') : t('Push') }}</span>
         </button>
 
-        <div class="h-4 w-px bg-border/80 mx-1"></div>
+        <div class="h-[15px] w-px bg-[var(--hig-hairline-strong)] mx-1.5"></div>
 
         <!-- Branch Button -->
         <button
@@ -486,7 +486,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
           <span>{{ t('Merge') }}</span>
         </button>
 
-        <div class="h-4 w-px bg-border/80 mx-1"></div>
+        <div class="h-[15px] w-px bg-[var(--hig-hairline-strong)] mx-1.5"></div>
 
         <!-- Stash Button -->
         <button
@@ -500,8 +500,8 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
 
         <div ref="moreActionsRef" class="relative">
           <button
-            class="dbx-toolbar-button text-muted-foreground hover:text-foreground"
-            :class="{ 'bg-accent text-foreground border-border': isMoreActionsOpen }"
+            class="dbx-toolbar-button"
+            :class="{ '!bg-[var(--hig-active-fill)] !text-foreground': isMoreActionsOpen }"
             :title="t('More actions')"
             @click.stop="isMoreActionsOpen = !isMoreActionsOpen"
           >
@@ -517,7 +517,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
             <div class="arco-menu-section">
               {{ t('Git Options') }}
             </div>
-            <label class="flex items-center justify-between gap-3 mx-1 px-2.5 py-1.5 rounded-[4px] hover:bg-accent/70 cursor-pointer">
+            <label class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--hig-hover-fill)] cursor-pointer text-[11.5px]">
               <span>{{ t('Pull Strategy') }}</span>
               <select v-model="pullStrategy" class="arco-select arco-select-sm w-24" @click.stop>
                 <option value="merge">merge</option>
@@ -525,9 +525,9 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
                 <option value="ff-only">ff-only</option>
               </select>
             </label>
-            <label class="flex items-center justify-between gap-3 mx-1 px-2.5 py-1.5 rounded-[4px] hover:bg-accent/70 cursor-pointer">
+            <label class="flex items-center justify-between gap-3 px-2.5 py-1.5 rounded-[6px] hover:bg-[var(--hig-hover-fill)] cursor-pointer text-[11.5px]">
               <span>{{ t('Force Push with Lease') }}</span>
-              <input v-model="forceWithLease" type="checkbox" class="rounded-[3px]" />
+              <input v-model="forceWithLease" type="checkbox" />
             </label>
 
             <div class="arco-menu-divider"></div>
@@ -568,7 +568,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
       <!-- Active Branch Badge -->
       <div class="flex items-center gap-1.5 shrink-0">
         <button
-          class="arco-btn arco-btn-outline arco-btn-sm font-mono tabular-nums px-2"
+          class="arco-btn arco-btn-secondary !h-[25px] !min-h-[25px] font-mono tabular-nums px-2 text-[11px]"
           :title="t('Incoming and Outgoing Commits')"
           @click="repoStore.openModal('syncStatus')"
         >
@@ -577,7 +577,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
         </button>
         <button
           class="arco-icon-btn arco-icon-btn-sm"
-          :class="autoFetchEnabled ? 'text-primary bg-primary/10' : 'text-muted-foreground'"
+          :class="autoFetchEnabled ? '!text-primary !bg-primary/14' : 'text-muted-foreground'"
           :title="t(autoFetchEnabled ? 'Background Fetch Enabled' : 'Background Fetch Disabled')"
           @click="toggleAutoFetch"
         >
@@ -585,7 +585,7 @@ async function handleAbortOperation(operation: 'merge' | 'rebase' | 'cherry-pick
         </button>
         <div
           @click="handleOpenBranch"
-          class="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-[4px] bg-primary/10 hover:bg-primary/15 border border-primary/25 font-mono text-[11px] cursor-pointer transition-colors"
+          class="inline-flex items-center gap-1.5 h-[25px] px-2.5 rounded-[7px] bg-primary/12 hover:bg-primary/18 text-primary font-mono text-[11px] cursor-pointer transition-colors"
           :title="t('Current checked out branch')"
         >
           <GitBranch class="w-3.5 h-3.5 text-primary" />

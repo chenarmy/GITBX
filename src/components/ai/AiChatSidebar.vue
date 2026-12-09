@@ -518,7 +518,7 @@ function handleClearMessages() {
 <template>
   <div
     data-testid="ai-chat-sidebar"
-    class="relative h-full flex flex-col bg-card border-l border-border shrink-0 select-text z-20"
+    class="relative h-full flex flex-col bg-[var(--hig-sidebar-bg)] border-l border-[var(--hig-hairline)] shrink-0 select-text z-20"
     :style="{ width: `${sidebarWidth}px` }"
   >
     <!-- Left border resize handle -->
@@ -529,14 +529,14 @@ function handleClearMessages() {
       @pointerdown="startResize"
     />
 
-    <!-- 1. Header Bar -->
-    <div class="px-3.5 h-10 border-b border-border bg-card flex items-center justify-between shrink-0">
+    <!-- 1. Header Bar (FILEX 40px assistant-header) -->
+    <div class="px-2.5 h-[40px] border-b border-[var(--hig-hairline)] bg-[var(--hig-toolbar-bg)] flex items-center justify-between shrink-0">
       <div class="flex items-center gap-2 min-w-0">
         <!-- Session Dropdown -->
         <div class="relative">
           <button
             @click="isSessionDropdownOpen = !isSessionDropdownOpen"
-            class="arco-btn arco-btn-text h-7 px-2 text-foreground font-semibold truncate"
+            class="arco-btn arco-btn-text !h-[28px] !min-h-[28px] px-2 text-foreground font-semibold truncate"
           >
             <Sparkles class="w-3.5 h-3.5 text-primary shrink-0" />
             <span class="truncate max-w-[140px]">{{ currentSession?.title || t('AI Copilot') }}</span>
@@ -548,8 +548,8 @@ function handleClearMessages() {
             v-if="isSessionDropdownOpen"
             class="arco-menu absolute left-0 top-full mt-1.5 w-64 z-50"
           >
-            <div class="px-3 py-1.5 flex items-center justify-between border-b border-border/70 mb-1">
-              <span class="text-[10px] font-semibold text-muted-foreground uppercase tracking-wider">{{ t('Chat Sessions') }}</span>
+            <div class="px-2.5 py-1.5 flex items-center justify-between border-b border-[var(--hig-hairline)] mb-1">
+              <span class="text-[10px] font-semibold text-muted-foreground uppercase tracking-[0.04em]">{{ t('Chat Sessions') }}</span>
               <button
                 @click="handleCreateNewSession"
                 class="flex items-center gap-1 text-[11px] text-primary hover:underline font-medium"
@@ -564,8 +564,8 @@ function handleClearMessages() {
                 :key="s.id"
                 @click="aiStore.switchSession(s.id); isSessionDropdownOpen = false"
                 :class="[
-                  'group mx-1 px-2.5 py-1.5 rounded-[4px] flex items-center justify-between text-xs cursor-pointer transition-colors',
-                  s.id === aiStore.activeSessionId ? 'bg-primary/10 text-primary font-semibold' : 'hover:bg-accent/70 text-foreground/90',
+                  'group px-2.5 py-1.5 rounded-[6px] flex items-center justify-between text-xs cursor-pointer transition-colors',
+                  s.id === aiStore.activeSessionId ? 'bg-primary/14 text-primary font-semibold' : 'hover:bg-[var(--hig-hover-fill)] text-foreground/90',
                 ]"
               >
                 <span class="truncate flex-1 pr-2">{{ s.title }}</span>
@@ -602,13 +602,13 @@ function handleClearMessages() {
     </div>
 
     <!-- 2. Sub-Header: Context & Model Pills + Ask/Agent Switcher -->
-    <div class="px-3.5 py-2 border-b border-border bg-muted/20 flex flex-col gap-2 shrink-0">
+    <div class="px-3 py-2 border-b border-[var(--hig-hairline)] flex flex-col gap-2 shrink-0">
       <!-- Selector Pills Row -->
-      <div class="flex items-center justify-between text-xs gap-2">
+      <div class="flex items-center justify-between text-xs gap-1.5">
         <!-- Target Context Pill -->
         <button
           @click="isContextModalOpen = true"
-          class="arco-btn arco-btn-secondary arco-btn-sm flex-1 justify-start border border-border/70 hover:border-primary/40 truncate text-left"
+          class="arco-btn arco-btn-secondary arco-btn-sm flex-1 justify-start truncate text-left"
           :title="t('Click to switch repository and branch context')"
         >
           <Compass class="w-3 h-3 text-primary shrink-0" />
@@ -619,7 +619,7 @@ function handleClearMessages() {
         <button
           data-testid="ai-model-selector-pill"
           @click="isModelSelectorOpen = true"
-          class="arco-btn arco-btn-secondary arco-btn-sm flex-1 justify-start border border-border/70 hover:border-primary/40 truncate text-left"
+          class="arco-btn arco-btn-secondary arco-btn-sm flex-1 justify-start truncate text-left"
           :title="t('Click to switch AI provider or model')"
         >
           <Cpu class="w-3 h-3 text-purple-500 shrink-0" />
@@ -633,8 +633,8 @@ function handleClearMessages() {
           data-testid="ai-mode-ask-btn"
           @click="aiStore.setMode('ask')"
           :class="[
-            'arco-segmented-item flex-1 py-1',
-            { 'arco-segmented-item-active text-primary': aiStore.activeMode === 'ask' },
+            'arco-segmented-item flex-1',
+            { 'arco-segmented-item-active': aiStore.activeMode === 'ask' },
           ]"
         >
           <MessageSquare class="w-3 h-3" />
@@ -645,8 +645,8 @@ function handleClearMessages() {
           data-testid="ai-mode-agent-btn"
           @click="aiStore.setMode('agent')"
           :class="[
-            'arco-segmented-item flex-1 py-1',
-            { 'arco-segmented-item-active text-primary': aiStore.activeMode === 'agent' },
+            'arco-segmented-item flex-1',
+            { 'arco-segmented-item-active': aiStore.activeMode === 'agent' },
           ]"
         >
           <Sparkles class="w-3 h-3" />
@@ -659,18 +659,18 @@ function handleClearMessages() {
     <!-- 3. Message Stream Timeline -->
     <div
       ref="messagesContainerRef"
-      class="flex-1 overflow-y-auto p-3.5 space-y-4 text-xs font-sans"
+      class="flex-1 overflow-y-auto p-3 space-y-3.5 text-xs font-sans"
     >
       <!-- Empty Chat Welcome & Quick Chips -->
       <div
         v-if="!currentSession?.messages || currentSession.messages.length === 0"
         class="h-full flex flex-col items-center justify-center text-center p-4 text-muted-foreground space-y-3.5"
       >
-        <div class="w-12 h-12 rounded-[12px] bg-primary/10 border border-primary/20 flex items-center justify-center text-primary">
-          <Bot class="w-6 h-6" />
+        <div class="w-11 h-11 rounded-[12px] bg-primary/12 border border-primary/20 flex items-center justify-center text-primary">
+          <Bot class="w-5 h-5" />
         </div>
         <div>
-          <h4 class="font-semibold text-foreground text-sm">{{ t('GITBX AI Assistant') }}</h4>
+          <h4 class="font-semibold text-foreground text-[13px]">{{ t('GITBX AI Assistant') }}</h4>
           <p class="text-[11px] text-muted-foreground mt-1 max-w-[260px] leading-relaxed">
             {{ aiStore.activeMode === 'agent'
               ? t('Agent mode can automatically inspect repository status, check diffs, and plan safe Git operations.')
@@ -680,34 +680,34 @@ function handleClearMessages() {
         </div>
 
         <!-- Quick prompts chips -->
-        <div class="w-full space-y-1.5 pt-2 text-left">
-          <div class="text-[10px] font-semibold text-muted-foreground px-1 uppercase tracking-wider">
+        <div class="w-full space-y-1.5 pt-1 text-left">
+          <div class="text-[10px] font-semibold text-muted-foreground px-1 uppercase tracking-[0.04em]">
             {{ t('Quick Suggestions') }}
           </div>
           <button
             @click="inputPrompt = t('Check unstaged changes and explain what was modified'); handleSendMessage()"
-            class="w-full p-2.5 rounded-[6px] border border-border/80 bg-background/60 hover:bg-accent/70 hover:border-primary/40 text-foreground text-left text-xs transition-colors flex items-center gap-2"
+            class="arco-card w-full px-3 py-2.5 hover:bg-[var(--hig-hover-fill)] hover:border-primary/35 text-foreground text-left text-xs transition-colors flex items-center gap-2"
           >
             <Search class="w-3.5 h-3.5 text-primary shrink-0" />
             <span>{{ t('Check unstaged working tree changes') }}</span>
           </button>
           <button
             @click="inputPrompt = t('Generate a commit message based on staged changes'); handleSendMessage()"
-            class="w-full p-2.5 rounded-[6px] border border-border/80 bg-background/60 hover:bg-accent/70 hover:border-primary/40 text-foreground text-left text-xs transition-colors flex items-center gap-2"
+            class="arco-card w-full px-3 py-2.5 hover:bg-[var(--hig-hover-fill)] hover:border-primary/35 text-foreground text-left text-xs transition-colors flex items-center gap-2"
           >
             <FileText class="w-3.5 h-3.5 text-emerald-500 shrink-0" />
             <span>{{ t('Suggest commit message for staged files') }}</span>
           </button>
           <button
             @click="inputPrompt = t('Compare current branch with origin and summarize differences'); handleSendMessage()"
-            class="w-full p-2.5 rounded-[6px] border border-border/80 bg-background/60 hover:bg-accent/70 hover:border-primary/40 text-foreground text-left text-xs transition-colors flex items-center gap-2"
+            class="arco-card w-full px-3 py-2.5 hover:bg-[var(--hig-hover-fill)] hover:border-primary/35 text-foreground text-left text-xs transition-colors flex items-center gap-2"
           >
             <GitBranch class="w-3.5 h-3.5 text-violet-500 shrink-0" />
             <span>{{ t('Inspect branch differences with remote') }}</span>
           </button>
           <button
             @click="inputPrompt = t('Check if there are any merge conflicts in the workspace'); handleSendMessage()"
-            class="w-full p-2.5 rounded-[6px] border border-border/80 bg-background/60 hover:bg-accent/70 hover:border-primary/40 text-foreground text-left text-xs transition-colors flex items-center gap-2"
+            class="arco-card w-full px-3 py-2.5 hover:bg-[var(--hig-hover-fill)] hover:border-primary/35 text-foreground text-left text-xs transition-colors flex items-center gap-2"
           >
             <AlertTriangle class="w-3.5 h-3.5 text-amber-500 shrink-0" />
             <span>{{ t('Analyze unresolved merge conflicts') }}</span>
@@ -750,7 +750,7 @@ function handleClearMessages() {
             <!-- Assistant Text Content (Markdown) -->
             <div
               v-if="msg.content"
-              class="prose prose-xs dark:prose-invert max-w-none bg-muted/35 border border-border/70 rounded-[8px] p-3.5 text-xs leading-relaxed break-words"
+              class="prose prose-xs dark:prose-invert max-w-none arco-card p-3 text-xs leading-relaxed break-words"
               v-html="renderMarkdown(msg.content)"
             />
 
@@ -758,9 +758,9 @@ function handleClearMessages() {
             <div
               v-for="(cmd, cIdx) in extractCommands(msg.content)"
               :key="'cmd_' + cIdx"
-              class="arco-card rounded-[8px] overflow-hidden"
+              class="arco-card overflow-hidden"
             >
-              <div class="px-3 py-1.5 bg-muted/50 border-b border-border flex items-center justify-between text-[11px]">
+              <div class="px-3 py-1.5 bg-[var(--hig-toolbar-bg)] border-b border-[var(--hig-hairline)] flex items-center justify-between text-[11px]">
                 <div class="flex items-center gap-1.5 text-muted-foreground font-mono">
                   <Terminal class="w-3 h-3 text-emerald-500" />
                   <span>Git Command</span>
@@ -793,10 +793,10 @@ function handleClearMessages() {
               <div
                 v-for="tc in msg.tool_calls"
                 :key="tc.id"
-                class="arco-card rounded-[8px] overflow-hidden"
+                class="arco-card overflow-hidden"
               >
                 <!-- Tool Call Card Header -->
-                <div class="px-3 py-2 bg-muted/40 border-b border-border flex items-center justify-between text-xs">
+                <div class="px-3 py-2 bg-[var(--hig-toolbar-bg)] border-b border-[var(--hig-hairline)] flex items-center justify-between text-xs">
                   <div class="flex items-center gap-2 min-w-0">
                     <span
                       class="arco-tag font-semibold shrink-0"
@@ -884,36 +884,36 @@ function handleClearMessages() {
     </div>
 
     <!-- 4. Context Mentions Bar -->
-    <div class="px-3.5 py-1.5 border-t border-border bg-muted/20 flex items-center gap-1.5 overflow-x-auto shrink-0">
-      <span class="text-[10px] text-muted-foreground font-semibold uppercase tracking-wider mr-0.5 shrink-0">{{ t('Context:') }}</span>
+    <div class="px-3 py-1.5 border-t border-[var(--hig-hairline)] bg-[var(--hig-toolbar-bg)] flex items-center gap-1.5 overflow-x-auto shrink-0">
+      <span class="text-[10px] text-muted-foreground font-semibold uppercase tracking-[0.04em] mr-0.5 shrink-0">{{ t('Context:') }}</span>
       <button
         @click="inputPrompt += ' @staged '; inputRef?.focus()"
-        class="arco-tag bg-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/35 border-border/70 text-muted-foreground font-mono transition-colors cursor-pointer"
+        class="arco-tag arco-tag-neutral hover:bg-primary/14 hover:text-primary hover:border-transparent font-mono transition-colors cursor-pointer"
       >
         @staged ({{ repoStore.statusSummary.staged_files.length }})
       </button>
       <button
         @click="inputPrompt += ' @unstaged '; inputRef?.focus()"
-        class="arco-tag bg-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/35 border-border/70 text-muted-foreground font-mono transition-colors cursor-pointer"
+        class="arco-tag arco-tag-neutral hover:bg-primary/14 hover:text-primary hover:border-transparent font-mono transition-colors cursor-pointer"
       >
         @unstaged ({{ repoStore.statusSummary.unstaged_files.length }})
       </button>
       <button
         @click="inputPrompt += ' @conflicts '; inputRef?.focus()"
-        class="arco-tag bg-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/35 border-border/70 text-muted-foreground font-mono transition-colors cursor-pointer"
+        class="arco-tag arco-tag-neutral hover:bg-primary/14 hover:text-primary hover:border-transparent font-mono transition-colors cursor-pointer"
       >
         @conflicts ({{ repoStore.statusSummary.conflicted_files.length }})
       </button>
       <button
         @click="inputPrompt += ' @commits '; inputRef?.focus()"
-        class="arco-tag bg-secondary hover:bg-primary/10 hover:text-primary hover:border-primary/35 border-border/70 text-muted-foreground font-mono transition-colors cursor-pointer"
+        class="arco-tag arco-tag-neutral hover:bg-primary/14 hover:text-primary hover:border-transparent font-mono transition-colors cursor-pointer"
       >
         @commits
       </button>
     </div>
 
     <!-- 5. Bottom Input Area -->
-    <div class="p-3 border-t border-border bg-card relative shrink-0">
+    <div class="p-2.5 border-t border-[var(--hig-hairline)] bg-[var(--hig-toolbar-bg)] relative shrink-0">
       <!-- At Mention Suggestion Popup -->
       <div v-if="isAtMentionOpen" class="absolute bottom-full left-3 mb-2 z-50">
         <AtMentionPopup
@@ -923,7 +923,7 @@ function handleClearMessages() {
         />
       </div>
 
-      <div class="relative rounded-[8px] border border-input bg-background/80 focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+      <div class="relative rounded-[10px] border border-[var(--hig-hairline-strong)] bg-[var(--hig-input-fill)] focus-within:bg-card focus-within:border-[hsl(var(--ring)/0.8)] focus-within:shadow-[0_0_0_2.5px_hsl(var(--ring)/0.16)] transition-all">
         <textarea
           data-testid="ai-chat-input"
           ref="inputRef"
@@ -936,7 +936,7 @@ function handleClearMessages() {
           @keydown="handleInputKeydown"
         />
 
-        <div class="px-2.5 py-1.5 flex items-center justify-between border-t border-border/60">
+        <div class="px-2.5 py-1.5 flex items-center justify-between border-t border-[var(--hig-hairline)]">
           <div class="flex items-center gap-1.5">
             <button
               data-testid="at-mention-toggle-btn"

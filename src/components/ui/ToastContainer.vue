@@ -55,7 +55,7 @@ function getAccentBorderClass(type: string) {
     role="region"
     aria-label="Notifications"
     aria-live="polite"
-    class="fixed top-12 right-4 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none select-none"
+    class="fixed top-12 right-3 z-50 flex flex-col gap-2 w-80 max-w-[calc(100vw-2rem)] pointer-events-none select-none"
   >
     <transition-group
       enter-active-class="transform ease-out duration-200 transition"
@@ -70,11 +70,11 @@ function getAccentBorderClass(type: string) {
         :key="toast.id"
         role="status"
         :aria-live="toast.type === 'error' ? 'assertive' : 'polite'"
-        class="pointer-events-auto arco-popover px-3.5 py-3 rounded-[8px] flex items-start gap-2.5 text-xs"
+        class="pointer-events-auto px-3 py-2.5 rounded-[10px] bg-[var(--hig-glass-bg)] backdrop-blur-[28px] saturate-[185%] border shadow-[var(--shadow-toast)] flex items-start gap-2.5 text-xs"
         :class="getAccentBorderClass(toast.type)"
       >
         <div
-          class="w-6 h-6 rounded-[5px] flex items-center justify-center shrink-0 mt-0.5"
+          class="w-6 h-6 rounded-[6px] flex items-center justify-center shrink-0 mt-0.5"
           :class="getIconBadgeClass(toast.type)"
         >
           <component :is="getIcon(toast.type)" aria-hidden="true" class="w-4 h-4" />
