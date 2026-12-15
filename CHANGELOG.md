@@ -1,5 +1,12 @@
 # GITBX Changelog
 
+## [0.1.46] - 2026-12-15
+
+### 新增
+
+- 新增 OpenIDEA 自动识别与打开支持：支持在 Windows（注册表 App Paths / 协议命令 / Uninstall 安装目录与卸载路径、常见安装路径、PATH 及磁盘回退扫描）、macOS（`OpenIDEA.app` 与 CLI 路径）及 Linux（PATH、常规安装目录与 Flatpak）环境下自动发现本机 OpenIDEA。
+- 在顶部导航栏编辑器菜单与左侧边栏仓库右键菜单中新增 `OpenIDEA` 快捷入口，支持直接以 OpenIDEA 打开当前或指定 Git 仓库。
+
 ## [0.1.45] - 2026-12-09
 
 ### 改进
