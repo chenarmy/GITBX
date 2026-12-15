@@ -18,12 +18,23 @@ export const openFileManager = async (repoPath: string): Promise<void> => {
   getConsole().logInfo(`Opened the file manager in ${repoPath}.`);
 };
 
-export const openInEditor = async (repoPath: string, editor: 'vscode' | 'idea'): Promise<void> => {
+export type SupportedEditor = 'vscode' | 'idea' | 'openidea';
+
+export const SUPPORTED_EDITOR_LABELS: Record<SupportedEditor, string> = {
+  vscode: 'Visual Studio Code',
+  idea: 'IntelliJ IDEA',
+  openidea: 'OpenIDEA',
+};
+
+export const getEditorDisplayName = (editor: SupportedEditor): string =>
+  SUPPORTED_EDITOR_LABELS[editor];
+
+export const openInEditor = async (repoPath: string, editor: SupportedEditor): Promise<void> => {
   if (!isTauri()) {
     throw new Error('Opening a code editor is only available in the desktop app.');
   }
   await invoke('open_in_editor', { repoPath, editor });
-  getConsole().logInfo(`Opened ${repoPath} in ${editor === 'vscode' ? 'Visual Studio Code' : 'IntelliJ IDEA'}.`);
+  getConsole().logInfo(`Opened ${repoPath} in ${getEditorDisplayName(editor)}.`);
 };
 
 export const getRepositorySshKey = async (repoPath: string): Promise<string | null> => {

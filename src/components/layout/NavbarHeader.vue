@@ -23,7 +23,7 @@ import {
   Copy,
   X,
 } from 'lucide-vue-next';
-import { useGitApi, formatGitError } from '@/composables/useGitApi';
+import { useGitApi, formatGitError, getEditorDisplayName, type SupportedEditor } from '@/composables/useGitApi';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 
 const repoStore = useRepoStore();
@@ -38,7 +38,7 @@ const isRepoDropdownOpen = ref(false);
 const isEditorDropdownOpen = ref(false);
 const isOpeningTerminal = ref(false);
 const isOpeningFileManager = ref(false);
-const isOpeningEditor = ref<'vscode' | 'idea' | null>(null);
+const isOpeningEditor = ref<SupportedEditor | null>(null);
 const isMaximized = ref(false);
 const isTauriWindow = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 const appWindow = isTauriWindow ? getCurrentWindow() : null;
@@ -147,13 +147,13 @@ async function handleOpenFileManager() {
   }
 }
 
-async function handleOpenInEditor(editor: 'vscode' | 'idea') {
+async function handleOpenInEditor(editor: SupportedEditor) {
   const repoPath = repoStore.activeRepoPath;
   if (!repoPath || isOpeningEditor.value) return;
 
   isEditorDropdownOpen.value = false;
   isOpeningEditor.value = editor;
-  const editorName = editor === 'vscode' ? 'Visual Studio Code' : 'IntelliJ IDEA';
+  const editorName = getEditorDisplayName(editor);
   try {
     await gitApi.openInEditor(repoPath, editor);
     notification.success(t('Editor Opened'), t('Opened {path} in {editor}', { path: repoPath, editor: editorName }));
@@ -306,6 +306,13 @@ onUnmounted(() => {
             >
               <Code2 class="h-3.5 w-3.5 text-violet-500" />
               <span>IntelliJ IDEA</span>
+            </button>
+            <button
+              class="arco-menu-item"
+              @click="handleOpenInEditor('openidea')"
+            >
+              <Code2 class="h-3.5 w-3.5 text-emerald-500" />
+              <span>OpenIDEA</span>
             </button>
           </div>
         </div>

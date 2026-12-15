@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref } from 'vue';
 import { Check, Code2, Folder, FolderMinus, FolderOpen, FolderPlus, Terminal, Trash2, RefreshCw, ArrowDownCircle, ArrowUpCircle } from 'lucide-vue-next';
-import { useGitApi, formatGitError } from '@/composables/useGitApi';
+import { useGitApi, formatGitError, getEditorDisplayName, type SupportedEditor } from '@/composables/useGitApi';
 import { useRepoStore } from '@/stores/repo';
 import { useNotificationStore } from '@/stores/notification';
 import { useConfirmationStore } from '@/stores/confirmation';
@@ -38,7 +38,7 @@ const allGroups = computed(() => {
 const { menuStyle } = useContextMenuPosition(
   menuRef,
   () => ({ x: props.x, y: props.y }),
-  { fallbackWidth: 224, fallbackHeight: 380 },
+  { fallbackWidth: 224, fallbackHeight: 412 },
 );
 
 function assignToGroup(groupName: string | null) {
@@ -70,9 +70,9 @@ function removeFromWorkspace() {
   repoStore.removeRepo(path);
 }
 
-async function openEditor(editor: 'vscode' | 'idea') {
+async function openEditor(editor: SupportedEditor) {
   const path = props.path;
-  const editorName = editor === 'vscode' ? 'Visual Studio Code' : 'IntelliJ IDEA';
+  const editorName = getEditorDisplayName(editor);
   emit('close');
   try {
     await gitApi.openInEditor(path, editor);
@@ -219,6 +219,10 @@ function closeMenu() {
       <button role="menuitem" class="arco-menu-item" @click="openEditor('idea')">
         <Code2 class="h-3.5 w-3.5 text-violet-500" />
         <span>IntelliJ IDEA</span>
+      </button>
+      <button role="menuitem" class="arco-menu-item" @click="openEditor('openidea')">
+        <Code2 class="h-3.5 w-3.5 text-emerald-500" />
+        <span>OpenIDEA</span>
       </button>
       <button role="menuitem" class="arco-menu-item" @click="openTerminal">
         <Terminal class="h-3.5 w-3.5 text-muted-foreground" />

@@ -1,5 +1,5 @@
 use std::path::Path;
-#[cfg(target_os = "windows")]
+#[cfg(any(target_os = "windows", target_os = "macos", target_os = "linux"))]
 use std::path::PathBuf;
 use std::process::Command;
 #[cfg(target_os = "windows")]
@@ -223,6 +223,7 @@ pub async fn open_in_editor(repo_path: String, editor: String) -> Result<(), Str
     match editor.trim().to_ascii_lowercase().as_str() {
         "vscode" => open_vscode(launch_path),
         "idea" => open_intellij_idea(launch_path),
+        "openidea" | "open-idea" | "open_idea" => open_openidea(launch_path),
         _ => Err(format!("Unsupported editor: {editor}")),
     }
 }
@@ -305,9 +306,29 @@ fn vscode_registry_candidates() -> Vec<PathBuf> {
 
 #[cfg(target_os = "windows")]
 fn push_idea_from_install_dir(candidates: &mut Vec<PathBuf>, install_dir: &Path) {
+    let raw = install_dir.to_string_lossy();
+    let cleaned = raw.trim().trim_matches('"');
+    if cleaned.is_empty() {
+        return;
+    }
+    let dir = Path::new(cleaned);
     for executable in ["idea64.exe", "idea.exe"] {
-        candidates.push(install_dir.join("bin").join(executable));
-        candidates.push(install_dir.join(executable));
+        candidates.push(dir.join("bin").join(executable));
+        candidates.push(dir.join(executable));
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn push_openidea_from_install_dir(candidates: &mut Vec<PathBuf>, install_dir: &Path) {
+    let raw = install_dir.to_string_lossy();
+    let cleaned = raw.trim().trim_matches('"');
+    if cleaned.is_empty() {
+        return;
+    }
+    let dir = Path::new(cleaned);
+    for executable in ["openidea.exe", "openidea64.exe"] {
+        candidates.push(dir.join(executable));
+        candidates.push(dir.join("bin").join(executable));
     }
 }
 
@@ -375,6 +396,85 @@ fn idea_registry_candidates() -> Vec<PathBuf> {
 }
 
 #[cfg(target_os = "windows")]
+fn openidea_registry_candidates() -> Vec<PathBuf> {
+    use winreg::enums::{
+        HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY,
+    };
+    use winreg::RegKey;
+
+    let mut candidates = Vec::new();
+    for key in [
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths\openidea.exe",
+        r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\openidea.exe",
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths\openidea64.exe",
+        r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\openidea64.exe",
+    ] {
+        if let Some(value) = registry_default_value(key) {
+            let cleaned = value.trim().trim_matches('"');
+            if !cleaned.is_empty() {
+                candidates.push(PathBuf::from(cleaned));
+            }
+        }
+    }
+    for key in [
+        r"HKCU\Software\Classes\openidea\shell\open\command",
+        r"HKCR\openidea\shell\open\command",
+    ] {
+        if let Some(path) = registry_default_value(key)
+            .as_deref()
+            .and_then(executable_from_registry_command)
+        {
+            candidates.push(path);
+        }
+    }
+    let uninstall_key = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        for view in [KEY_READ | KEY_WOW64_64KEY, KEY_READ | KEY_WOW64_32KEY] {
+            let Ok(uninstall) = RegKey::predef(hive).open_subkey_with_flags(uninstall_key, view)
+            else {
+                continue;
+            };
+            for name in uninstall.enum_keys().filter_map(Result::ok) {
+                let Ok(product) = uninstall.open_subkey_with_flags(&name, view) else {
+                    continue;
+                };
+                let display_name = product
+                    .get_value::<String, _>("DisplayName")
+                    .unwrap_or_default()
+                    .to_ascii_lowercase();
+                let key_name = name.to_ascii_lowercase();
+                if !display_name.contains("openidea")
+                    && !display_name.contains("open idea")
+                    && !key_name.contains("openidea")
+                {
+                    continue;
+                }
+                if let Ok(install_location) = product.get_value::<String, _>("InstallLocation") {
+                    push_openidea_from_install_dir(&mut candidates, Path::new(&install_location));
+                }
+                if let Ok(display_icon) = product.get_value::<String, _>("DisplayIcon") {
+                    if let Some(path) = path_from_display_icon(&display_icon) {
+                        if let Some(parent) = path.parent() {
+                            push_openidea_from_install_dir(&mut candidates, parent);
+                        }
+                        candidates.push(path);
+                    }
+                }
+                if let Ok(uninstall_string) = product.get_value::<String, _>("UninstallString") {
+                    if let Some(parent) = executable_from_registry_command(&uninstall_string)
+                        .as_deref()
+                        .and_then(Path::parent)
+                    {
+                        push_openidea_from_install_dir(&mut candidates, parent);
+                    }
+                }
+            }
+        }
+    }
+    candidates
+}
+
+#[cfg(target_os = "windows")]
 fn fixed_drive_roots() -> Vec<PathBuf> {
     use windows_sys::Win32::Storage::FileSystem::{GetDriveTypeW, GetLogicalDrives};
 
@@ -403,10 +503,43 @@ fn is_idea_executable(path: &Path) -> bool {
         })
 }
 
+#[cfg(target_os = "windows")]
+fn is_openidea_executable(path: &Path) -> bool {
+    path.is_file()
+        && path.file_name().is_some_and(|name| {
+            name.eq_ignore_ascii_case("openidea.exe") || name.eq_ignore_ascii_case("openidea64.exe")
+        })
+}
+
+#[cfg(target_os = "windows")]
+fn is_openidea_dir_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower.contains("openidea") || lower.contains("open idea") || lower.contains("open-idea")
+}
+
 /// Last-resort native filesystem search for portable or custom IDEA installs.
 /// The time and directory budgets keep a missing application from freezing the UI.
 #[cfg(target_os = "windows")]
 fn find_idea_on_fixed_drives() -> Vec<PathBuf> {
+    find_executable_on_fixed_drives(|path| {
+        is_idea_executable(path)
+            // A real IDEA launcher lives in a bin directory. Requiring this avoids
+            // accepting unrelated files that merely share the executable name.
+            && path
+                .parent()
+                .and_then(Path::file_name)
+                .is_some_and(|name| name.eq_ignore_ascii_case("bin"))
+    })
+}
+
+/// Last-resort native filesystem search for portable or custom OpenIDEA installs.
+#[cfg(target_os = "windows")]
+fn find_openidea_on_fixed_drives() -> Vec<PathBuf> {
+    find_executable_on_fixed_drives(is_openidea_executable)
+}
+
+#[cfg(target_os = "windows")]
+fn find_executable_on_fixed_drives(predicate: fn(&Path) -> bool) -> Vec<PathBuf> {
     const MAX_DIRECTORIES: usize = 120_000;
     const MAX_DEPTH: usize = 8;
     let deadline = Instant::now() + Duration::from_secs(5);
@@ -430,16 +563,8 @@ fn find_idea_on_fixed_drives() -> Vec<PathBuf> {
             let Ok(file_type) = entry.file_type() else {
                 continue;
             };
-            if file_type.is_file() && is_idea_executable(&path) {
-                // A real IDEA launcher lives in a bin directory. Requiring this avoids
-                // accepting unrelated files that merely share the executable name.
-                if path
-                    .parent()
-                    .and_then(Path::file_name)
-                    .is_some_and(|name| name.eq_ignore_ascii_case("bin"))
-                {
-                    found.push(path);
-                }
+            if file_type.is_file() && predicate(&path) {
+                found.push(path);
             } else if file_type.is_dir() && depth < MAX_DEPTH {
                 let name = entry.file_name().to_string_lossy().to_ascii_lowercase();
                 if !matches!(
@@ -461,11 +586,14 @@ fn find_idea_on_fixed_drives() -> Vec<PathBuf> {
 }
 
 #[cfg(target_os = "windows")]
-fn deduplicate_existing_paths(candidates: Vec<PathBuf>) -> Vec<PathBuf> {
+fn deduplicate_existing_paths(
+    candidates: Vec<PathBuf>,
+    predicate: fn(&Path) -> bool,
+) -> Vec<PathBuf> {
     let mut seen = std::collections::HashSet::new();
     candidates
         .into_iter()
-        .filter(|path| is_idea_executable(path))
+        .filter(|path| predicate(path))
         .filter(|path| seen.insert(path.to_string_lossy().to_ascii_lowercase()))
         .collect()
 }
@@ -539,7 +667,7 @@ fn open_intellij_idea(path: &Path) -> Result<(), String> {
                 candidates.extend(find_idea_in_directory(&search_root, 6));
             }
         }
-        let mut existing = deduplicate_existing_paths(candidates.clone());
+        let mut existing = deduplicate_existing_paths(candidates.clone(), is_idea_executable);
         // PATH launchers do not have to resolve to a local path before spawning.
         existing.extend(
             candidates
@@ -602,8 +730,179 @@ fn open_intellij_idea(path: &Path) -> Result<(), String> {
     Err("IntelliJ IDEA was not found. Install it or add its launcher to PATH.".to_string())
 }
 
+fn open_openidea(path: &Path) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let mut candidates = vec![
+            PathBuf::from("openidea.exe"),
+            PathBuf::from("openidea64.exe"),
+        ];
+        candidates.extend(openidea_registry_candidates());
+        candidates.extend(windows_app_path_candidates(&[
+            "OpenIDEA\\openidea.exe",
+            "OpenIDEA\\bin\\openidea.exe",
+            "OpenIDEA\\openidea64.exe",
+            "OpenIDEA\\bin\\openidea64.exe",
+            "Programs\\OpenIDEA\\openidea.exe",
+            "Programs\\OpenIDEA\\bin\\openidea.exe",
+            "Programs\\OpenIDEA\\openidea64.exe",
+            "Programs\\OpenIDEA\\bin\\openidea64.exe",
+            "Programs\\ai.l0ng.openidea\\openidea.exe",
+            "ai.l0ng.openidea\\openidea.exe",
+        ]));
+        if let Ok(user_profile) = std::env::var("USERPROFILE") {
+            let home = Path::new(&user_profile);
+            candidates.push(home.join(r"scoop\apps\openidea\current\openidea.exe"));
+            candidates.push(home.join(r".local\bin\openidea.exe"));
+            candidates.push(home.join(r".cargo\bin\openidea.exe"));
+        }
+        for root in windows_openidea_search_roots() {
+            candidates.extend(find_openidea_in_directory(&root, 4));
+        }
+        let mut existing = deduplicate_existing_paths(candidates.clone(), is_openidea_executable);
+        // PATH launchers do not have to resolve to a local path before spawning.
+        existing.extend(
+            candidates
+                .drain(..)
+                .filter(|path| path.components().count() == 1),
+        );
+        for program in existing {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        for program in find_openidea_on_fixed_drives() {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        if Command::new("open")
+            .args(["-a", "OpenIDEA", "--args"])
+            .arg(path)
+            .status()
+            .is_ok_and(|status| status.success())
+        {
+            return Ok(());
+        }
+        let mut candidates = vec![
+            PathBuf::from("/Applications/OpenIDEA.app/Contents/MacOS/openidea"),
+            PathBuf::from("/usr/local/bin/openidea"),
+            PathBuf::from("/opt/homebrew/bin/openidea"),
+        ];
+        if let Ok(home) = std::env::var("HOME") {
+            let home_dir = Path::new(&home);
+            candidates.push(home_dir.join("Applications/OpenIDEA.app/Contents/MacOS/openidea"));
+            candidates.push(home_dir.join(".local/bin/openidea"));
+        }
+        for program in candidates
+            .into_iter()
+            .filter(|candidate| candidate.is_file())
+        {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        if Command::new("openidea").arg(path).spawn().is_ok() {
+            return Ok(());
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        for program in ["openidea", "openidea.sh"] {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        let mut candidates = vec![
+            PathBuf::from("/usr/local/bin/openidea"),
+            PathBuf::from("/usr/bin/openidea"),
+            PathBuf::from("/opt/openidea/openidea"),
+            PathBuf::from("/opt/OpenIDEA/openidea"),
+            PathBuf::from("/opt/openidea/bin/openidea"),
+            PathBuf::from("/opt/openidea/bin/openidea.sh"),
+        ];
+        if let Ok(home) = std::env::var("HOME") {
+            candidates.push(Path::new(&home).join(".local/bin/openidea"));
+        }
+        for program in candidates
+            .into_iter()
+            .filter(|candidate| candidate.is_file())
+        {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        if Command::new("flatpak")
+            .args(["info", "ai.l0ng.openidea"])
+            .output()
+            .is_ok_and(|output| output.status.success())
+            && Command::new("flatpak")
+                .args(["run", "ai.l0ng.openidea"])
+                .arg(path)
+                .spawn()
+                .is_ok()
+        {
+            return Ok(());
+        }
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        let _ = path;
+    }
+
+    Err("OpenIDEA was not found. Install it or add its launcher to PATH.".to_string())
+}
+
+#[cfg(target_os = "windows")]
+fn windows_openidea_search_roots() -> Vec<PathBuf> {
+    let mut base_dirs = Vec::new();
+    if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+        let local_root = PathBuf::from(&local_app_data);
+        base_dirs.push(local_root.join("Programs"));
+        base_dirs.push(local_root);
+    }
+    for variable in ["ProgramFiles", "ProgramFiles(x86)"] {
+        if let Ok(root) = std::env::var(variable) {
+            base_dirs.push(PathBuf::from(root));
+        }
+    }
+    let mut roots = Vec::new();
+    for base in base_dirs {
+        let Ok(entries) = std::fs::read_dir(&base) else {
+            continue;
+        };
+        for entry in entries.filter_map(Result::ok) {
+            let path = entry.path();
+            if path.is_dir() && is_openidea_dir_name(&entry.file_name().to_string_lossy()) {
+                roots.push(path);
+            }
+        }
+    }
+    roots
+}
+
+#[cfg(target_os = "windows")]
+fn find_openidea_in_directory(root: &Path, depth: usize) -> Vec<PathBuf> {
+    find_matching_in_directory(root, depth, is_openidea_executable)
+}
+
 #[cfg(target_os = "windows")]
 fn find_idea_in_directory(root: &Path, depth: usize) -> Vec<PathBuf> {
+    find_matching_in_directory(root, depth, is_idea_executable)
+}
+
+#[cfg(target_os = "windows")]
+fn find_matching_in_directory(
+    root: &Path,
+    depth: usize,
+    predicate: fn(&Path) -> bool,
+) -> Vec<PathBuf> {
     if depth == 0 || !root.is_dir() {
         return Vec::new();
     }
@@ -615,10 +914,10 @@ fn find_idea_in_directory(root: &Path, depth: usize) -> Vec<PathBuf> {
     entries.sort_by_key(|entry| std::cmp::Reverse(entry.file_name()));
     for entry in entries {
         let path = entry.path();
-        if is_idea_executable(&path) {
+        if predicate(&path) {
             found.push(path);
         } else if path.is_dir() {
-            found.extend(find_idea_in_directory(&path, depth - 1));
+            found.extend(find_matching_in_directory(&path, depth - 1, predicate));
         }
     }
     found
@@ -647,5 +946,52 @@ mod tests {
         let value = format!("\"{}\",0", executable.display());
 
         assert_eq!(path_from_display_icon(&value), Some(executable));
+    }
+
+    #[test]
+    fn finds_openidea_in_root_and_bin_install_directories() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let app_dir = root.path().join("OpenIDEA");
+        let bin_dir = app_dir.join("bin");
+        std::fs::create_dir_all(&bin_dir).expect("create custom OpenIDEA directory");
+        let root_exe = app_dir.join("openidea.exe");
+        let bin_exe = bin_dir.join("openidea64.exe");
+        std::fs::write(&root_exe, []).expect("create root mock executable");
+        std::fs::write(&bin_exe, []).expect("create bin mock executable");
+
+        let found = find_openidea_in_directory(root.path(), 5);
+        assert!(found.contains(&root_exe));
+        assert!(found.contains(&bin_exe));
+    }
+
+    #[test]
+    fn recognizes_openidea_executable_names_and_rejects_installers() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let openidea_exe = root.path().join("OpenIDEA.exe");
+        let openidea64_exe = root.path().join("openidea64.exe");
+        let installer_exe = root.path().join("OpenIDEA_0.5.0_x64-setup.exe");
+        let idea_exe = root.path().join("idea64.exe");
+        for file in [&openidea_exe, &openidea64_exe, &installer_exe, &idea_exe] {
+            std::fs::write(file, []).expect("create mock file");
+        }
+
+        assert!(is_openidea_executable(&openidea_exe));
+        assert!(is_openidea_executable(&openidea64_exe));
+        assert!(!is_openidea_executable(&installer_exe));
+        assert!(!is_openidea_executable(&idea_exe));
+    }
+
+    #[test]
+    fn parses_quoted_install_location_for_openidea() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let executable = root.path().join("openidea.exe");
+        std::fs::write(&executable, []).expect("create mock executable");
+
+        let mut candidates = Vec::new();
+        let quoted_dir = format!("\"{}\"", root.path().display());
+        push_openidea_from_install_dir(&mut candidates, Path::new(&quoted_dir));
+
+        let existing = deduplicate_existing_paths(candidates, is_openidea_executable);
+        assert_eq!(existing, vec![executable]);
     }
 }
