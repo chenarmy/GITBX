@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue';
-import { Check, Code2, Folder, FolderMinus, FolderOpen, FolderPlus, Terminal, Trash2, RefreshCw, ArrowDownCircle, ArrowUpCircle } from 'lucide-vue-next';
+import { computed, nextTick, onMounted, onUnmounted, ref, type CSSProperties } from 'vue';
+import { Check, ChevronRight, Code2, ExternalLink, Folder, FolderMinus, FolderOpen, FolderPlus, Terminal, Trash2, RefreshCw, ArrowDownCircle, ArrowUpCircle } from 'lucide-vue-next';
 import { useGitApi, formatGitError, getEditorDisplayName, type SupportedEditor } from '@/composables/useGitApi';
 import { useRepoStore } from '@/stores/repo';
 import { useNotificationStore } from '@/stores/notification';
 import { useConfirmationStore } from '@/stores/confirmation';
 import { usePushRecovery } from '@/composables/usePushRecovery';
-import { useContextMenuPosition } from '@/composables/useContextMenuPosition';
+import { calculateSubmenuPosition, useContextMenuPosition } from '@/composables/useContextMenuPosition';
 import { useI18n } from '@/i18n';
 
 const props = defineProps<{ path: string; x: number; y: number }>();
@@ -19,6 +19,11 @@ const { t } = useI18n();
 const { pushWithRecovery } = usePushRecovery();
 const isSyncing = ref(false);
 const menuRef = ref<HTMLElement | null>(null);
+const submenuRef = ref<HTMLElement | null>(null);
+const externalToolsTriggerRef = ref<HTMLElement | null>(null);
+const isExternalToolsOpen = ref(false);
+const submenuStyle = ref<CSSProperties>({});
+let closeSubmenuTimer: ReturnType<typeof setTimeout> | null = null;
 
 const currentRepo = computed(() => repoStore.repoList.find((r) => r.path === props.path));
 const currentGroup = computed(() => currentRepo.value?.group || '');
@@ -38,8 +43,88 @@ const allGroups = computed(() => {
 const { menuStyle } = useContextMenuPosition(
   menuRef,
   () => ({ x: props.x, y: props.y }),
-  { fallbackWidth: 224, fallbackHeight: 412 },
+  { fallbackWidth: 224, fallbackHeight: 280 },
 );
+
+function clearCloseSubmenuTimer() {
+  if (closeSubmenuTimer !== null) {
+    clearTimeout(closeSubmenuTimer);
+    closeSubmenuTimer = null;
+  }
+}
+
+function updateSubmenuPosition() {
+  const trigger = externalToolsTriggerRef.value;
+  if (!trigger || typeof window === 'undefined') return;
+  const triggerRect = trigger.getBoundingClientRect();
+  const el = submenuRef.value;
+  const rect = el?.getBoundingClientRect();
+  const menuWidth = el?.offsetWidth || Math.ceil(rect?.width ?? 0) || 208;
+  const borderY = el ? Math.max(0, el.offsetHeight - el.clientHeight) : 0;
+  const menuHeight = (el ? Math.max(el.offsetHeight, el.scrollHeight + borderY) : 0) || Math.ceil(rect?.height ?? 0) || 216;
+  const pos = calculateSubmenuPosition({
+    triggerRect,
+    menuWidth,
+    menuHeight,
+    viewportWidth: window.innerWidth,
+    viewportHeight: window.innerHeight,
+  });
+  submenuStyle.value = {
+    left: `${pos.left}px`,
+    top: `${pos.top}px`,
+    maxWidth: `${pos.maxWidth}px`,
+    maxHeight: `${pos.maxHeight}px`,
+    overflowY: 'auto',
+    overflowX: 'hidden',
+  };
+}
+
+function openExternalToolsSubmenu() {
+  clearCloseSubmenuTimer();
+  isExternalToolsOpen.value = true;
+  updateSubmenuPosition();
+  void nextTick(() => {
+    updateSubmenuPosition();
+  });
+}
+
+function closeExternalToolsSubmenu() {
+  clearCloseSubmenuTimer();
+  isExternalToolsOpen.value = false;
+}
+
+function toggleExternalToolsSubmenu() {
+  if (isExternalToolsOpen.value) {
+    closeExternalToolsSubmenu();
+  } else {
+    openExternalToolsSubmenu();
+  }
+}
+
+function cancelCloseExternalToolsSubmenu() {
+  clearCloseSubmenuTimer();
+}
+
+function scheduleCloseExternalToolsSubmenu() {
+  clearCloseSubmenuTimer();
+  closeSubmenuTimer = setTimeout(() => {
+    isExternalToolsOpen.value = false;
+    closeSubmenuTimer = null;
+  }, 150);
+}
+
+function handleMenuMouseOver(event: MouseEvent) {
+  const item = (event.target as HTMLElement | null)?.closest('.arco-menu-item');
+  if (item && item !== externalToolsTriggerRef.value) {
+    closeExternalToolsSubmenu();
+  }
+}
+
+function handleResize() {
+  if (isExternalToolsOpen.value) {
+    updateSubmenuPosition();
+  }
+}
 
 function assignToGroup(groupName: string | null) {
   repoStore.setRepoGroup(props.path, groupName);
@@ -164,7 +249,10 @@ function handleKeyDown(event: KeyboardEvent) {
 }
 
 function handleScroll(event: Event) {
-  if (menuRef.value && event.target instanceof Node && menuRef.value.contains(event.target)) {
+  if (
+    event.target instanceof Node
+    && (menuRef.value?.contains(event.target) || submenuRef.value?.contains(event.target))
+  ) {
     return;
   }
   closeMenu();
@@ -174,12 +262,15 @@ onMounted(() => {
   window.addEventListener('click', closeMenu);
   window.addEventListener('keydown', handleKeyDown);
   window.addEventListener('scroll', handleScroll, true);
+  window.addEventListener('resize', handleResize);
 });
 
 onUnmounted(() => {
+  clearCloseSubmenuTimer();
   window.removeEventListener('click', closeMenu);
   window.removeEventListener('keydown', handleKeyDown);
   window.removeEventListener('scroll', handleScroll, true);
+  window.removeEventListener('resize', handleResize);
 });
 
 function closeMenu() {
@@ -196,6 +287,7 @@ function closeMenu() {
       role="menu"
       @click.stop
       @contextmenu.prevent
+      @mouseover="handleMenuMouseOver"
     >
       <button role="menuitem" :disabled="isSyncing" class="arco-menu-item disabled:opacity-50" @click="handleFetchRepo">
         <RefreshCw class="h-3.5 w-3.5 text-primary" />
@@ -212,25 +304,24 @@ function closeMenu() {
 
       <div class="arco-menu-divider"></div>
 
-      <button role="menuitem" class="arco-menu-item" @click="openEditor('vscode')">
-        <Code2 class="h-3.5 w-3.5 text-sky-500" />
-        <span>Visual Studio Code</span>
-      </button>
-      <button role="menuitem" class="arco-menu-item" @click="openEditor('idea')">
-        <Code2 class="h-3.5 w-3.5 text-violet-500" />
-        <span>IntelliJ IDEA</span>
-      </button>
-      <button role="menuitem" class="arco-menu-item" @click="openEditor('openidea')">
-        <Code2 class="h-3.5 w-3.5 text-emerald-500" />
-        <span>OpenIDEA</span>
-      </button>
-      <button role="menuitem" class="arco-menu-item" @click="openTerminal">
-        <Terminal class="h-3.5 w-3.5 text-muted-foreground" />
-        <span>{{ t('Open System Terminal') }}</span>
-      </button>
-      <button role="menuitem" class="arco-menu-item" @click="openFileManager">
-        <FolderOpen class="h-3.5 w-3.5 text-muted-foreground" />
-        <span>{{ t('Open File Explorer') }}</span>
+      <button
+        ref="externalToolsTriggerRef"
+        role="menuitem"
+        aria-haspopup="menu"
+        :aria-expanded="isExternalToolsOpen"
+        class="arco-menu-item justify-between"
+        :class="{ 'bg-primary/14 text-primary font-medium': isExternalToolsOpen }"
+        @mouseenter="openExternalToolsSubmenu"
+        @mouseleave="scheduleCloseExternalToolsSubmenu"
+        @click.stop="toggleExternalToolsSubmenu"
+        @keydown.right.prevent="openExternalToolsSubmenu"
+        @keydown.left.prevent="closeExternalToolsSubmenu"
+      >
+        <span class="flex min-w-0 items-center gap-2 truncate">
+          <ExternalLink class="h-3.5 w-3.5 shrink-0 text-primary" />
+          <span class="truncate">{{ t('Open with External Tools') }}</span>
+        </span>
+        <ChevronRight class="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
       </button>
 
       <div class="arco-menu-divider"></div>
@@ -284,6 +375,44 @@ function closeMenu() {
           <span>{{ t('Remove from Workspace') }}</span>
         </button>
       </template>
+    </div>
+
+    <div
+      v-if="isExternalToolsOpen"
+      ref="submenuRef"
+      class="fixed z-[60] arco-menu w-52 text-xs select-none"
+      :style="submenuStyle"
+      role="menu"
+      @click.stop
+      @contextmenu.prevent
+      @mouseenter="cancelCloseExternalToolsSubmenu"
+      @mouseleave="scheduleCloseExternalToolsSubmenu"
+    >
+      <button role="menuitem" class="arco-menu-item" @click="openEditor('vscode')">
+        <Code2 class="h-3.5 w-3.5 text-sky-500" />
+        <span>Visual Studio Code</span>
+      </button>
+      <button role="menuitem" class="arco-menu-item" @click="openEditor('idea')">
+        <Code2 class="h-3.5 w-3.5 text-violet-500" />
+        <span>IntelliJ IDEA</span>
+      </button>
+      <button role="menuitem" class="arco-menu-item" @click="openEditor('openidea')">
+        <Code2 class="h-3.5 w-3.5 text-emerald-500" />
+        <span>OpenIDEA</span>
+      </button>
+      <button role="menuitem" class="arco-menu-item" @click="openEditor('winc')">
+        <Code2 class="h-3.5 w-3.5 text-amber-500" />
+        <span>Winc</span>
+      </button>
+      <div class="arco-menu-divider"></div>
+      <button role="menuitem" class="arco-menu-item" @click="openTerminal">
+        <Terminal class="h-3.5 w-3.5 text-muted-foreground" />
+        <span>{{ t('Open System Terminal') }}</span>
+      </button>
+      <button role="menuitem" class="arco-menu-item" @click="openFileManager">
+        <FolderOpen class="h-3.5 w-3.5 text-muted-foreground" />
+        <span>{{ t('Open File Explorer') }}</span>
+      </button>
     </div>
   </Teleport>
 </template>

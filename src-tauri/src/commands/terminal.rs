@@ -224,6 +224,7 @@ pub async fn open_in_editor(repo_path: String, editor: String) -> Result<(), Str
         "vscode" => open_vscode(launch_path),
         "idea" => open_intellij_idea(launch_path),
         "openidea" | "open-idea" | "open_idea" => open_openidea(launch_path),
+        "winc" => open_winc(launch_path),
         _ => Err(format!("Unsupported editor: {editor}")),
     }
 }
@@ -333,6 +334,18 @@ fn push_openidea_from_install_dir(candidates: &mut Vec<PathBuf>, install_dir: &P
 }
 
 #[cfg(target_os = "windows")]
+fn push_winc_from_install_dir(candidates: &mut Vec<PathBuf>, install_dir: &Path) {
+    let raw = install_dir.to_string_lossy();
+    let cleaned = raw.trim().trim_matches('"');
+    if cleaned.is_empty() {
+        return;
+    }
+    let dir = Path::new(cleaned);
+    candidates.push(dir.join("winc.exe"));
+    candidates.push(dir.join("bin").join("winc.exe"));
+}
+
+#[cfg(target_os = "windows")]
 fn path_from_display_icon(value: &str) -> Option<PathBuf> {
     let value = value.trim();
     let without_index = value.rsplit_once(',').map_or(value, |(path, suffix)| {
@@ -393,6 +406,138 @@ fn idea_registry_candidates() -> Vec<PathBuf> {
         }
     }
     candidates
+}
+
+#[cfg(target_os = "windows")]
+fn winc_registry_candidates() -> Vec<PathBuf> {
+    use winreg::enums::{
+        HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE, KEY_READ, KEY_WOW64_32KEY, KEY_WOW64_64KEY,
+    };
+    use winreg::RegKey;
+
+    let mut candidates = Vec::new();
+    for key in [
+        r"HKCU\Software\Microsoft\Windows\CurrentVersion\App Paths\winc.exe",
+        r"HKLM\Software\Microsoft\Windows\CurrentVersion\App Paths\winc.exe",
+    ] {
+        if let Some(value) = registry_default_value(key) {
+            let cleaned = value.trim().trim_matches('"');
+            if !cleaned.is_empty() {
+                candidates.push(PathBuf::from(cleaned));
+            }
+        }
+    }
+    for key in [
+        r"HKCU\Software\Classes\winc\shell\open\command",
+        r"HKCR\winc\shell\open\command",
+        r"HKCU\Software\Classes\Applications\winc.exe\shell\open\command",
+        r"HKCR\Applications\winc.exe\shell\open\command",
+    ] {
+        if let Some(path) = registry_default_value(key)
+            .as_deref()
+            .and_then(executable_from_registry_command)
+        {
+            candidates.push(path);
+        }
+    }
+    let uninstall_key = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
+    for hive in [HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE] {
+        for view in [KEY_READ | KEY_WOW64_64KEY, KEY_READ | KEY_WOW64_32KEY] {
+            let Ok(uninstall) = RegKey::predef(hive).open_subkey_with_flags(uninstall_key, view)
+            else {
+                continue;
+            };
+            for name in uninstall.enum_keys().filter_map(Result::ok) {
+                let Ok(product) = uninstall.open_subkey_with_flags(&name, view) else {
+                    continue;
+                };
+                let display_name = product
+                    .get_value::<String, _>("DisplayName")
+                    .unwrap_or_default()
+                    .trim()
+                    .to_ascii_lowercase();
+                let key_name = name.trim().to_ascii_lowercase();
+                if display_name != "winc"
+                    && !display_name.starts_with("winc ")
+                    && key_name != "winc"
+                {
+                    continue;
+                }
+                if let Ok(install_location) = product.get_value::<String, _>("InstallLocation") {
+                    push_winc_from_install_dir(&mut candidates, Path::new(&install_location));
+                }
+                if let Ok(display_icon) = product.get_value::<String, _>("DisplayIcon") {
+                    if let Some(path) = path_from_display_icon(&display_icon) {
+                        if let Some(parent) = path.parent() {
+                            push_winc_from_install_dir(&mut candidates, parent);
+                        }
+                        candidates.push(path);
+                    }
+                }
+                if let Ok(uninstall_string) = product.get_value::<String, _>("UninstallString") {
+                    if let Some(parent) = executable_from_registry_command(&uninstall_string)
+                        .as_deref()
+                        .and_then(Path::parent)
+                    {
+                        push_winc_from_install_dir(&mut candidates, parent);
+                    }
+                }
+            }
+        }
+    }
+    candidates
+}
+
+#[cfg(target_os = "windows")]
+fn is_winc_executable(path: &Path) -> bool {
+    path.is_file()
+        && path
+            .file_name()
+            .is_some_and(|name| name.eq_ignore_ascii_case("winc.exe"))
+}
+
+#[cfg(target_os = "windows")]
+fn is_winc_dir_name(name: &str) -> bool {
+    let lower = name.to_ascii_lowercase();
+    lower == "winc" || lower.starts_with("winc ") || lower.starts_with("winc-")
+}
+
+#[cfg(target_os = "windows")]
+fn windows_winc_search_roots() -> Vec<PathBuf> {
+    let mut base_dirs = Vec::new();
+    if let Ok(local_app_data) = std::env::var("LOCALAPPDATA") {
+        let local_root = PathBuf::from(&local_app_data);
+        base_dirs.push(local_root.join("Programs"));
+        base_dirs.push(local_root);
+    }
+    for variable in ["ProgramFiles", "ProgramFiles(x86)"] {
+        if let Ok(root) = std::env::var(variable) {
+            base_dirs.push(PathBuf::from(root));
+        }
+    }
+    let mut roots = Vec::new();
+    for base in base_dirs {
+        let Ok(entries) = std::fs::read_dir(&base) else {
+            continue;
+        };
+        for entry in entries.filter_map(Result::ok) {
+            let path = entry.path();
+            if path.is_dir() && is_winc_dir_name(&entry.file_name().to_string_lossy()) {
+                roots.push(path);
+            }
+        }
+    }
+    roots
+}
+
+#[cfg(target_os = "windows")]
+fn find_winc_in_directory(root: &Path, depth: usize) -> Vec<PathBuf> {
+    find_matching_in_directory(root, depth, is_winc_executable)
+}
+
+#[cfg(target_os = "windows")]
+fn find_winc_on_fixed_drives() -> Vec<PathBuf> {
+    find_executable_on_fixed_drives(is_winc_executable)
 }
 
 #[cfg(target_os = "windows")]
@@ -859,6 +1004,110 @@ fn open_openidea(path: &Path) -> Result<(), String> {
     Err("OpenIDEA was not found. Install it or add its launcher to PATH.".to_string())
 }
 
+fn open_winc(path: &Path) -> Result<(), String> {
+    #[cfg(target_os = "windows")]
+    {
+        let mut candidates = vec![PathBuf::from("winc.exe")];
+        candidates.extend(winc_registry_candidates());
+        candidates.extend(windows_app_path_candidates(&[
+            "Winc\\winc.exe",
+            "Winc\\bin\\winc.exe",
+            "Programs\\Winc\\winc.exe",
+            "Programs\\Winc\\bin\\winc.exe",
+        ]));
+        if let Ok(user_profile) = std::env::var("USERPROFILE") {
+            let home = Path::new(&user_profile);
+            candidates.push(home.join(r"scoop\apps\winc\current\winc.exe"));
+            candidates.push(home.join(r".local\bin\winc.exe"));
+            candidates.push(home.join(r".cargo\bin\winc.exe"));
+        }
+        for root in windows_winc_search_roots() {
+            candidates.extend(find_winc_in_directory(&root, 4));
+        }
+        let mut existing = deduplicate_existing_paths(candidates.clone(), is_winc_executable);
+        // PATH launchers do not have to resolve to a local path before spawning.
+        existing.extend(
+            candidates
+                .drain(..)
+                .filter(|path| path.components().count() == 1),
+        );
+        for program in existing {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        for program in find_winc_on_fixed_drives() {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        if Command::new("open")
+            .args(["-a", "Winc", "--args"])
+            .arg(path)
+            .status()
+            .is_ok_and(|status| status.success())
+        {
+            return Ok(());
+        }
+        let mut candidates = vec![
+            PathBuf::from("/Applications/Winc.app/Contents/MacOS/winc"),
+            PathBuf::from("/usr/local/bin/winc"),
+            PathBuf::from("/opt/homebrew/bin/winc"),
+        ];
+        if let Ok(home) = std::env::var("HOME") {
+            let home_dir = Path::new(&home);
+            candidates.push(home_dir.join("Applications/Winc.app/Contents/MacOS/winc"));
+            candidates.push(home_dir.join(".local/bin/winc"));
+        }
+        for program in candidates
+            .into_iter()
+            .filter(|candidate| candidate.is_file())
+        {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+        if Command::new("winc").arg(path).spawn().is_ok() {
+            return Ok(());
+        }
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        if Command::new("winc").arg(path).spawn().is_ok() {
+            return Ok(());
+        }
+        let mut candidates = vec![
+            PathBuf::from("/usr/local/bin/winc"),
+            PathBuf::from("/usr/bin/winc"),
+            PathBuf::from("/opt/winc/winc"),
+            PathBuf::from("/opt/Winc/winc"),
+        ];
+        if let Ok(home) = std::env::var("HOME") {
+            candidates.push(Path::new(&home).join(".local/bin/winc"));
+        }
+        for program in candidates
+            .into_iter()
+            .filter(|candidate| candidate.is_file())
+        {
+            if Command::new(program).arg(path).spawn().is_ok() {
+                return Ok(());
+            }
+        }
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        let _ = path;
+    }
+
+    Err("Winc was not found. Install it or add its launcher to PATH.".to_string())
+}
+
 #[cfg(target_os = "windows")]
 fn windows_openidea_search_roots() -> Vec<PathBuf> {
     let mut base_dirs = Vec::new();
@@ -992,6 +1241,53 @@ mod tests {
         push_openidea_from_install_dir(&mut candidates, Path::new(&quoted_dir));
 
         let existing = deduplicate_existing_paths(candidates, is_openidea_executable);
+        assert_eq!(existing, vec![executable]);
+    }
+
+    #[test]
+    fn finds_winc_in_root_and_bin_install_directories() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let app_dir = root.path().join("Winc");
+        let bin_dir = app_dir.join("bin");
+        std::fs::create_dir_all(&bin_dir).expect("create custom Winc directory");
+        let root_exe = app_dir.join("winc.exe");
+        let bin_exe = bin_dir.join("winc.exe");
+        std::fs::write(&root_exe, []).expect("create root mock executable");
+        std::fs::write(&bin_exe, []).expect("create bin mock executable");
+
+        let found = find_winc_in_directory(root.path(), 5);
+        assert!(found.contains(&root_exe));
+        assert!(found.contains(&bin_exe));
+    }
+
+    #[test]
+    fn recognizes_winc_executable_and_rejects_helper_or_installer_binaries() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let winc_exe = root.path().join("winc.exe");
+        let pty_exe = root.path().join("winc-pty.exe");
+        let uninstall_exe = root.path().join("uninstall.exe");
+        let installer_exe = root.path().join("Winc_0.3.1030_x64-setup.exe");
+        for file in [&winc_exe, &pty_exe, &uninstall_exe, &installer_exe] {
+            std::fs::write(file, []).expect("create mock file");
+        }
+
+        assert!(is_winc_executable(&winc_exe));
+        assert!(!is_winc_executable(&pty_exe));
+        assert!(!is_winc_executable(&uninstall_exe));
+        assert!(!is_winc_executable(&installer_exe));
+    }
+
+    #[test]
+    fn parses_quoted_install_location_for_winc() {
+        let root = tempfile::tempdir().expect("create temporary directory");
+        let executable = root.path().join("winc.exe");
+        std::fs::write(&executable, []).expect("create mock executable");
+
+        let mut candidates = Vec::new();
+        let quoted_dir = format!("\"{}\"", root.path().display());
+        push_winc_from_install_dir(&mut candidates, Path::new(&quoted_dir));
+
+        let existing = deduplicate_existing_paths(candidates, is_winc_executable);
         assert_eq!(existing, vec![executable]);
     }
 }

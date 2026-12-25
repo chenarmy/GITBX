@@ -23,6 +23,65 @@ export interface ContextMenuPositionResult {
   scrollable: boolean;
 }
 
+export interface SubmenuTriggerRect {
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+export interface SubmenuPositionInput {
+  triggerRect: SubmenuTriggerRect;
+  menuWidth: number;
+  menuHeight: number;
+  viewportWidth: number;
+  viewportHeight: number;
+  padding?: number;
+  gap?: number;
+  verticalOffset?: number;
+}
+
+export function calculateSubmenuPosition({
+  triggerRect,
+  menuWidth,
+  menuHeight,
+  viewportWidth,
+  viewportHeight,
+  padding = 8,
+  gap = 4,
+  verticalOffset = -4,
+}: SubmenuPositionInput): ContextMenuPositionResult {
+  const safeViewportWidth = Math.max(0, viewportWidth);
+  const safeViewportHeight = Math.max(0, viewportHeight);
+  const maxWidth = Math.max(0, safeViewportWidth - padding * 2);
+  const maxHeight = Math.max(0, safeViewportHeight - padding * 2);
+
+  const effectiveWidth = Math.min(Math.max(0, menuWidth), maxWidth);
+  const effectiveHeight = Math.min(Math.max(0, menuHeight), maxHeight);
+
+  let left = triggerRect.right + gap;
+  if (triggerRect.right + gap + effectiveWidth > safeViewportWidth - padding) {
+    if (triggerRect.left - gap - effectiveWidth >= padding) {
+      left = triggerRect.left - gap - effectiveWidth;
+    } else {
+      left = safeViewportWidth - padding - effectiveWidth;
+    }
+  }
+  const maxLeft = Math.max(padding, safeViewportWidth - padding - effectiveWidth);
+  left = Math.max(padding, Math.min(left, maxLeft));
+
+  const maxTop = Math.max(padding, safeViewportHeight - padding - effectiveHeight);
+  const top = Math.max(padding, Math.min(triggerRect.top + verticalOffset, maxTop));
+
+  return {
+    left: Math.round(left),
+    top: Math.round(top),
+    maxHeight: Math.round(maxHeight),
+    maxWidth: Math.round(maxWidth),
+    scrollable: menuHeight > maxHeight,
+  };
+}
+
 export interface UseContextMenuPositionOptions {
   padding?: number;
   fallbackWidth?: number;

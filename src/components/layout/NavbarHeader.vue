@@ -314,6 +314,13 @@ onUnmounted(() => {
               <Code2 class="h-3.5 w-3.5 text-emerald-500" />
               <span>OpenIDEA</span>
             </button>
+            <button
+              class="arco-menu-item"
+              @click="handleOpenInEditor('winc')"
+            >
+              <Code2 class="h-3.5 w-3.5 text-amber-500" />
+              <span>Winc</span>
+            </button>
           </div>
         </div>
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calculateContextMenuPosition } from '@/composables/useContextMenuPosition';
+import { calculateContextMenuPosition, calculateSubmenuPosition } from '@/composables/useContextMenuPosition';
 
 describe('calculateContextMenuPosition', () => {
   it('opens down and right when there is enough viewport space', () => {
@@ -96,5 +96,54 @@ describe('calculateContextMenuPosition', () => {
 
     expect(pos.left).toBe(8);
     expect(pos.top).toBe(8);
+  });
+});
+
+describe('calculateSubmenuPosition', () => {
+  it('opens to the right of the trigger when space is available', () => {
+    const pos = calculateSubmenuPosition({
+      triggerRect: { left: 120, right: 344, top: 200, bottom: 226 },
+      menuWidth: 208,
+      menuHeight: 216,
+      viewportWidth: 1280,
+      viewportHeight: 800,
+    });
+
+    expect(pos).toEqual({
+      left: 348,
+      top: 196,
+      maxWidth: 1264,
+      maxHeight: 784,
+      scrollable: false,
+    });
+  });
+
+  it('flips to the left of the trigger when near the right viewport edge', () => {
+    const pos = calculateSubmenuPosition({
+      triggerRect: { left: 1020, right: 1244, top: 200, bottom: 226 },
+      menuWidth: 208,
+      menuHeight: 216,
+      viewportWidth: 1280,
+      viewportHeight: 800,
+    });
+
+    expect(pos.left).toBe(808);
+    expect(pos.top).toBe(196);
+    expect(pos.left + 208).toBeLessThanOrEqual(1020);
+  });
+
+  it('clamps vertically within viewport padding when the trigger is near the bottom edge', () => {
+    const pos = calculateSubmenuPosition({
+      triggerRect: { left: 120, right: 344, top: 720, bottom: 746 },
+      menuWidth: 208,
+      menuHeight: 216,
+      viewportWidth: 1280,
+      viewportHeight: 800,
+    });
+
+    expect(pos.left).toBe(348);
+    expect(pos.top).toBe(576);
+    expect(pos.top + 216).toBe(792);
+    expect(pos.scrollable).toBe(false);
   });
 });

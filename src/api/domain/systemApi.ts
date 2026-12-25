@@ -18,12 +18,13 @@ export const openFileManager = async (repoPath: string): Promise<void> => {
   getConsole().logInfo(`Opened the file manager in ${repoPath}.`);
 };
 
-export type SupportedEditor = 'vscode' | 'idea' | 'openidea';
+export type SupportedEditor = 'vscode' | 'idea' | 'openidea' | 'winc';
 
 export const SUPPORTED_EDITOR_LABELS: Record<SupportedEditor, string> = {
   vscode: 'Visual Studio Code',
   idea: 'IntelliJ IDEA',
   openidea: 'OpenIDEA',
+  winc: 'Winc',
 };
 
 export const getEditorDisplayName = (editor: SupportedEditor): string =>
